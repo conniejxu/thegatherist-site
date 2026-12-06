@@ -28,6 +28,14 @@
   input, textarea, select { width:100%; font:inherit; font-size:16px; color:var(--ink); background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; }
   input:focus, textarea:focus, select:focus { outline:2px solid var(--cover); outline-offset:1px; }
   .choices { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .choice.wide { grid-column:1 / -1; font-size:14px; }
+  .onetap { margin:0 0 12px; padding:10px 14px; border-radius:14px; background:var(--tint); font-size:14px; font-weight:600; }
+  .react { margin-left:6px; font-size:15px; }
+  .daylist { list-style:none; padding:0; margin:6px 0 0; }
+  .daylist li { padding:8px 0; border-top:1px solid var(--line); font-size:14px; }
+  .daylist li:first-child { border-top:0; }
+  .daylist b { display:block; font-size:15px; }
+  .reglinks { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
   .choice { font:inherit; font-size:15px; font-weight:500; min-height:48px; border-radius:999px; border:1.5px solid var(--line); background:var(--tint); color:var(--ink); cursor:pointer; }
   .choice[aria-pressed="true"] { background:var(--cover); color:var(--on); border-color:var(--cover); }
   .btn { display:block; width:100%; text-align:center; text-decoration:none; font:inherit; font-weight:700; font-size:16px; min-height:52px; line-height:52px; border-radius:999px; border:0; background:var(--cover); color:var(--on); cursor:pointer; margin-top:16px; }
@@ -131,10 +139,21 @@
 
   <div id="content" hidden>
     <div class="card" id="notesCard" hidden><p id="notes" style="white-space:pre-line;margin:0"></p></div>
+    <div class="card" id="extrasCard" hidden>
+      <p id="themeNote" hidden style="margin:0 0 8px"></p>
+      <p id="plusLine" class="muted" hidden style="margin:0 0 8px"></p>
+      <div id="daysBox" hidden><h2>The <em>days</em></h2><ul class="daylist" id="days"></ul></div>
+    </div>
+    <div class="card" id="giftCard" hidden>
+      <h2 id="giftTitle">The <em>registry</em></h2>
+      <p class="muted" id="giftHint" hidden>Can't make it? You can still send something.</p>
+      <div class="reglinks" id="registries"></div>
+    </div>
 
     <div class="card">
       <h2>Can you <em>make it?</em></h2>
       <p class="muted" id="goingLine"></p>
+      <p class="onetap" id="oneTap" hidden></p>
       <form id="rsvpForm" novalidate>
         <label for="name">Your name</label>
         <input id="name" autocomplete="name" placeholder="First and last name" maxlength="80">
@@ -143,6 +162,7 @@
           <button type="button" class="choice" data-rsvp="going" aria-pressed="false">Going</button>
           <button type="button" class="choice" data-rsvp="maybe" aria-pressed="false">Maybe</button>
           <button type="button" class="choice" data-rsvp="cant" aria-pressed="false">Can't</button>
+          <button type="button" class="choice wide" data-rsvp="probably_not" aria-pressed="false">Probably not, have fun without me</button>
         </div>
         <div id="extra">
           <label for="plus">Bringing anyone?</label>
@@ -160,8 +180,8 @@
           <label for="dietary">Dietary needs or allergies</label>
           <input id="dietary" maxlength="300" placeholder="Optional">
         </div>
-        <label for="note">Note for the host</label>
-        <textarea id="note" rows="2" maxlength="500" placeholder="Optional"></textarea>
+        <label for="note">A message for the host</label>
+        <textarea id="note" rows="2" maxlength="500" placeholder="Optional, with any answer"></textarea>
         <div class="error" id="rsvpError" role="alert"></div>
         <button class="btn" type="submit" id="send">Send my answer</button>
         <div class="done" id="sent" hidden></div>
@@ -220,6 +240,7 @@
       <div class="links">
         <a class="btn line" id="ics" download="invite.ics">Add to calendar</a>
         <a class="btn line" id="map" target="_blank" rel="noopener">Directions</a>
+        <a class="btn line" id="saveInvite">Save this invite in The Gatherist</a>
       </div>
     </div>
   </div>
@@ -232,7 +253,10 @@
   var API = "https://bkrhwgffmqufqlpgsssj.supabase.co/rest/v1/rpc/";
   var KEY = "sb_publishable_-LWGYK6tH8J8PkJgu-_YEw_-Fl0L4aG";
   var token = new URLSearchParams(location.search).get("e") || "";
-  var data = null, choice = "";
+  var data = null, choice = "", extras = null;
+  var oneTap = (new URLSearchParams(location.search).get("r") || "").toLowerCase();
+  oneTap = oneTap === "yes" ? "going" : oneTap === "no" ? "cant" : "";
+  function isNo(v) { return v === "cant" || v === "probably_not"; }
 
   function store(get, k, v) { try { return get ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } }
   var guestKey = store(true, "gather.guest");
@@ -297,7 +321,7 @@
 
     if (d.me) {
       if (!$("name").value) $("name").value = d.me.name || "";
-      if (!choice) pick(d.me.rsvp);
+      if (!choice && !oneTap) pick(d.me.rsvp);
       $("plus").value = String(d.me.plus_ones || 0);
       $("kidsCount").value = String(Math.min(d.me.kids || 0, 5));
       if (!$("dietary").value) $("dietary").value = d.me.dietary || "";
@@ -316,6 +340,8 @@
       var what = document.createElement("div"); what.className = "what";
       var l = document.createElement("span"); l.className = "label"; l.textContent = s.label;
       what.appendChild(l);
+      var rx = extras && extras.reactions && typeof extras.reactions[s.label] === "string" ? extras.reactions[s.label].slice(0, 8) : "";
+      if (rx && (s.claimed_by || s.mine)) { var re = document.createElement("span"); re.className = "react"; re.textContent = rx; re.title = "The host reacted"; l.appendChild(re); }
       var by = s.mine ? "You" : (s.claimed_by || "");
       var sub = [after && by ? "from " + by : "", s.note || ""].filter(Boolean).join(" \u00b7 ");
       if (sub) { var n = document.createElement("div"); n.className = "sub"; n.textContent = sub; what.appendChild(n); }
@@ -374,6 +400,10 @@
         "DESCRIPTION:" + esc(location.href), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
       $("ics").href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
     }
+    $("saveInvite").href = "gatherist://invite?e=" + encodeURIComponent(token) +
+      "&t=" + encodeURIComponent(d.title || "") +
+      "&d=" + encodeURIComponent(d.starts_at || "") +
+      "&h=" + encodeURIComponent(d.host_name || "");
     renderMine(d);
     renderWall(d);
     var place = d.address || d.location;
@@ -490,8 +520,9 @@
   function pick(v) {
     choice = v;
     Array.prototype.forEach.call(document.querySelectorAll(".choice"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.rsvp === v)); });
-    $("extra").hidden = v === "cant";
+    $("extra").hidden = isNo(v);
     text("rsvpError", "");
+    showGift();
   }
   Array.prototype.forEach.call(document.querySelectorAll(".choice"), function (b) { b.onclick = function () { pick(b.dataset.rsvp); }; });
   $("name").addEventListener("input", function () { text("rsvpError", ""); text("slotError", ""); });
@@ -500,15 +531,25 @@
     e.preventDefault();
     var name = $("name").value.trim();
     if (!name) { text("rsvpError", "Add your name first."); $("name").focus(); return; }
-    if (!choice) { text("rsvpError", "Pick Going, Maybe or Can't."); return; }
+    if (!choice) { text("rsvpError", "Pick an answer."); return; }
     $("send").disabled = true;
-    call("gather_rsvp", { p_token: token, p_guest_key: guestKey, p_name: name, p_rsvp: choice,
-      p_plus_ones: choice === "cant" ? 0 : parseInt($("plus").value, 10), p_dietary: $("dietary").value, p_note: $("note").value,
-      p_kids: choice === "cant" || !data || !data.kids_welcome ? 0 : parseInt($("kidsCount").value, 10) })
+    function send(rsvp) {
+      return call("gather_rsvp", { p_token: token, p_guest_key: guestKey, p_name: name, p_rsvp: rsvp,
+        p_plus_ones: isNo(rsvp) ? 0 : parseInt($("plus").value, 10), p_dietary: $("dietary").value, p_note: $("note").value,
+        p_kids: isNo(rsvp) || !data || !data.kids_welcome ? 0 : parseInt($("kidsCount").value, 10) });
+    }
+    send(choice).catch(function (err) {
+      // A server without "probably not" yet still gets a no.
+      if (choice === "probably_not" && err.message !== "guest list is full") return send("cant");
+      throw err;
+    })
       .then(function (d) {
         render(d);
         $("sent").hidden = false;
         text("sent", choice === "going" ? "You're on the list. See you there!" : choice === "maybe" ? "Got it. Update anytime from this page." : "Thanks for letting the host know.");
+        $("oneTap").hidden = true; $("send").textContent = "Update my answer";
+        showGift();
+        if (isNo(choice) && !$("giftCard").hidden) $("giftCard").scrollIntoView({ behavior: "smooth", block: "start" });
       })
       .catch(function (err) { text("rsvpError", err.message === "guest list is full" ? "The guest list is full." : "That didn't send. Check your connection and try again."); })
       .then(function () { $("send").disabled = false; });
@@ -582,7 +623,77 @@
   }
 
   if (!token) { render(null); return; }
-  call("gather_public", { p_token: token, p_guest_key: guestKey }).then(render).catch(function () { render(null); });
+  function showGift() {
+    var regs = (extras && Array.isArray(extras.registries)) ? extras.registries : [];
+    var declined = isNo(choice);
+    $("giftCard").hidden = regs.length === 0;
+    $("giftTitle").innerHTML = declined ? "Send a gift <em>instead</em>" : "The <em>registry</em>";
+    $("giftHint").hidden = !declined;
+  }
+
+  function renderExtras(x) {
+    extras = (x && typeof x === "object") ? x : {};
+    // "Probably not" is stored as a no with a flag; show it as the guest chose it.
+    if (extras.me_probably_not === true && choice === "cant") pick("probably_not");
+    var theme = typeof extras.theme_note === "string" ? extras.theme_note.slice(0, 140) : "";
+    $("themeNote").hidden = !theme; text("themeNote", theme ? "Theme: " + theme : "");
+    var pr = extras.plus_rules && typeof extras.plus_rules === "object" ? extras.plus_rules : {};
+    var line = typeof pr.line === "string" ? pr.line.slice(0, 200) : "";
+    $("plusLine").hidden = !line; text("plusLine", line);
+    var days = Array.isArray(extras.days) ? extras.days.slice(0, 14) : [];
+    var ul = $("days"); ul.innerHTML = "";
+    if (days.length > 1) {
+      days.forEach(function (d, i) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date || "")) return;
+        var li = document.createElement("li");
+        var b = document.createElement("b");
+        var when = new Date(d.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+        var t = d.start ? new Date(d.start) : null;
+        if (t && !isNaN(t)) when += ", " + t.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        b.textContent = (d.title ? String(d.title).slice(0, 80) + " · " : "Day " + (i + 1) + " · ") + when;
+        li.appendChild(b);
+        var where = [d.place, d.address].filter(Boolean).map(function (v) { return String(v).slice(0, 200); }).join(", ");
+        if (where) li.appendChild(document.createTextNode(where));
+        ul.appendChild(li);
+      });
+    }
+    $("daysBox").hidden = ul.children.length === 0;
+    $("extrasCard").hidden = !theme && !line && ul.children.length === 0;
+    var box = $("registries"); box.innerHTML = "";
+    var regs = Array.isArray(extras.registries) ? extras.registries.slice(0, 5) : [];
+    extras.registries = regs.filter(function (r) {
+      return r && typeof r.url === "string" && /^https:\/\/[^\s"<>]{1,300}$/.test(r.url);
+    });
+    extras.registries.forEach(function (r) {
+      var a = document.createElement("a"); a.className = "btn line"; a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+      a.textContent = String(r.label || "Registry").slice(0, 60);
+      box.appendChild(a);
+    });
+    showGift();
+  }
+
+  function applyOneTap(d) {
+    if (!oneTap || !d) return;
+    pick(oneTap);
+    var going = oneTap === "going";
+    $("oneTap").hidden = false;
+    text("oneTap", ($("name").value.trim() ? "" : "Add your name, then ") + (going ? "tap below to confirm you're going." : "tap below to let the host know you can't make it."));
+    $("send").textContent = going ? "Yes, I'm going" : "Send: I can't make it";
+    oneTap = "";
+    setTimeout(function () { $("rsvpForm").scrollIntoView({ behavior: "smooth", block: "start" }); if (!$("name").value.trim()) $("name").focus(); }, 60);
+  }
+
+  call("gather_public", { p_token: token, p_guest_key: guestKey }).then(function (d) {
+    render(d);
+    applyOneTap(d);
+    if (!d) return;
+    // 1.1 extras: days, plus-one rules, registries, theme, reactions. Older servers don't have them.
+    call("gather_public_extras", { p_token: token, p_guest_key: guestKey }).then(function (x) {
+      var label = $("send").textContent;
+      renderExtras(x); render(data);
+      if (!$("oneTap").hidden) $("send").textContent = label;
+    }).catch(function () {});
+  }).catch(function () { render(null); });
 })();
 </script>
 </body>
