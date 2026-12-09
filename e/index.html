@@ -166,6 +166,19 @@
   .look-minimal .chips { justify-content:flex-start; }
   .fx.sparkles i svg, .fx.hearts i svg { width:100%; height:100%; display:block; }
   .fx.hearts i { opacity:.6; }
+  /* Foil, seal, and paper (app 1.2.1 second pass). */
+  .hero { position:relative; overflow:hidden; background-image:radial-gradient(ellipse at 50% 28%, rgba(255,255,255,var(--glow,.14)), transparent 62%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,var(--vig,.32))); }
+  .hero::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.35; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .hero.light { --glow:.45; --vig:.08; }
+  .foil { --f:var(--accent); background:linear-gradient(115deg, color-mix(in srgb,var(--f) 70%,#000) 0%, color-mix(in srgb,var(--f) 55%,#fff) 26%, var(--f) 44%, color-mix(in srgb,var(--f) 68%,#000) 64%, color-mix(in srgb,var(--f) 62%,#fff) 84%, color-mix(in srgb,var(--f) 85%,#000) 100%); }
+  .hero.foiled h1 { -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+  .hero.foiled h1 { background-image:linear-gradient(115deg, color-mix(in srgb,var(--accent) 70%,#000) 0%, color-mix(in srgb,var(--accent) 50%,#fff) 30%, var(--accent) 48%, color-mix(in srgb,var(--accent) 70%,#000) 68%, color-mix(in srgb,var(--accent) 60%,#fff) 88%); }
+  .seal { display:none; width:76px; height:76px; margin:0 auto 22px; position:relative; filter:drop-shadow(0 5px 8px rgba(0,0,0,.35)); }
+  .hero.sealed .seal { display:block; }
+  .seal svg { width:100%; height:100%; }
+  .seal b { position:absolute; inset:0; display:grid; place-items:center; font:italic 400 38px/1 Newsreader, Georgia, serif; color:color-mix(in srgb,var(--accent) 45%,#000); text-shadow:0 1px 0 color-mix(in srgb,var(--accent) 50%,#fff); padding-top:2px; }
+  .look-garden .wrap { border:1.5px solid var(--accent); border-radius:999px 999px 0 0; padding:56px 22px 36px; }
 </style>
 </head>
 <body>
@@ -174,6 +187,7 @@
   <div class="orn tr" id="ornA" aria-hidden="true"></div>
   <div class="orn bl" id="ornB" aria-hidden="true"></div>
   <div class="wrap">
+    <div class="seal" id="seal" aria-hidden="true"></div>
     <div class="eyebrow" id="eyebrow">You're invited</div>
     <div class="stickers" id="stickers" aria-hidden="true"></div>
     <h1 id="title">Loading the invite…</h1>
@@ -371,6 +385,17 @@
     paws: '<svg viewBox="0 0 100 100" fill="currentColor">' + [0, 1, 2].map(function (i) { var x = 70 - i * 26, y = 10 + i * 28; return '<g transform="translate(' + x + ' ' + y + ') rotate(-30 12 12) scale(.9)" opacity="' + (0.9 - i * 0.2) + '"><ellipse cx="12" cy="17" rx="7" ry="6"/><ellipse cx="3" cy="9" rx="3" ry="3.6"/><ellipse cx="9" cy="3.5" rx="3" ry="3.6"/><ellipse cx="16" cy="3.5" rx="3" ry="3.6"/><ellipse cx="22" cy="9" rx="3" ry="3.6"/></g>'; }).join("") + '</svg>'
   };
   ORN.stars = ORN.sparkles;
+  function lum(h) { h = (h || "").replace("#", ""); if (h.length !== 6) return 0.5; var c = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function sealRim() { var d = "", i, a, k; for (i = 0; i <= 180; i++) { a = i / 180 * Math.PI * 2; k = 46 * (0.93 + 0.05 * Math.cos(a * 22)); d += (i ? "L" : "M") + (50 + Math.cos(a) * k).toFixed(2) + " " + (50 + Math.sin(a) * k).toFixed(2); } return d + "Z"; }
+  function applyFoil(look, hero, title) {
+    var bg = look.bg || "5A1A3C", acc = look.accent || "", dark = lum(bg) < 0.2, formal = ["elegant", "classic", "garden"].indexOf(look.style) >= 0;
+    hero.classList.toggle("light", !dark);
+    hero.classList.toggle("foiled", dark && formal && !!acc && lum(acc) > 0.2);
+    hero.classList.toggle("sealed", formal && !!look.style);
+    $("seal").innerHTML = '<svg viewBox="0 0 100 100"><defs><radialGradient id="sg" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="color-mix(in srgb, var(--accent) 60%, #fff)"/><stop offset=".5" stop-color="var(--accent)"/><stop offset="1" stop-color="color-mix(in srgb, var(--accent) 60%, #000)"/></radialGradient></defs><path d="' + sealRim() + '" fill="url(#sg)"/><circle cx="50" cy="50" r="33" fill="none" stroke="color-mix(in srgb, var(--accent) 55%, #000)" stroke-width="1.4" opacity=".7"/></svg><b></b>';
+    var m = ((title || "").match(/[A-Za-z]/) || ["G"])[0].toUpperCase();
+    $("seal").querySelector("b").textContent = m;
+  }
   function applyOrnaments(look) {
     var m = look.style === "garden" ? "flowers" : look.motif, svg = ORN[m] || "";
     $("ornA").innerHTML = svg; $("ornB").innerHTML = svg;
@@ -421,6 +446,7 @@
     applyPalette(look, hero);
     applyEffect(look.effect);
     applyOrnaments(look);
+    applyFoil(look, hero, d.title);
     var head = (look.headline || "").trim() || "You're invited";
     var emo = typeof look.motif_emoji === "string" ? look.motif_emoji.slice(0, 4) : "";
     text("eyebrow", d.host_name ? d.host_name + " \u00b7 " + head : head);
