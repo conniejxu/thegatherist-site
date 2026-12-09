@@ -7,9 +7,9 @@
 <meta name="description" content="RSVP and pick what to bring.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&family=Pinyon+Script&family=Playfair+Display:wght@600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  :root { --cover:#5A1A3C; --on:#FBF7EC; --page:#FBF7EC; --ink:#32142A; --muted:#75606B; --card:#FFFDF8; --line:#EBE0CF; --tint:#F7EEDB; --butter:#F5E3A1; }
+  :root { --cover:#5A1A3C; --on:#FBF7EC; --page:#FBF7EC; --ink:#32142A; --muted:#75606B; --card:#FFFDF8; --line:#EBE0CF; --tint:#F7EEDB; --butter:#F5E3A1; --accent:#F5E3A1; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--page); color:var(--ink); font-family:"DM Sans", -apple-system, sans-serif; }
   .hero { background:var(--cover); color:var(--on); padding:48px 20px 40px; }
@@ -94,8 +94,8 @@
   .dishlinks a { color:var(--cover); }
   .copyrow { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:10px; font-size:14px; }
   .look-elegant { text-align:center; }
-  .look-elegant .wrap { border:2px solid #CDA866; outline:1px solid rgba(205,168,102,.6); outline-offset:-10px; padding:28px 18px; }
-  .look-elegant .eyebrow { color:#E7CF9B; letter-spacing:.3em; }
+  .look-elegant .wrap { border:2px solid var(--frame, #CDA866); outline:1px solid var(--frame, rgba(205,168,102,.6)); outline-offset:-10px; padding:28px 18px; }
+  .look-elegant .eyebrow { color:var(--frame, #E7CF9B); letter-spacing:.3em; }
   .look-confetti { background-image:radial-gradient(circle, rgba(245,227,161,.55) 0 4px, transparent 5px), radial-gradient(circle, rgba(255,255,255,.35) 0 3px, transparent 4px), radial-gradient(circle, rgba(244,159,178,.5) 0 3px, transparent 4px); background-size:90px 80px, 70px 110px, 120px 95px; background-position:10px 20px, 40px 5px, 70px 50px; }
   .look-garden::before, .look-garden::after { content:"\1F33F"; position:absolute; font-size:64px; opacity:.35; }
   .look-garden::before { left:-6px; top:-4px; transform:rotate(-20deg); }
@@ -109,11 +109,30 @@
   .look-minimal { background:var(--page); color:var(--cover); border-top:8px solid var(--cover); }
   .look-minimal .badge.soft { background:var(--tint); color:var(--ink); }
   .font-rounded h1, .font-rounded h2, .font-rounded .lookNote { font-family:ui-rounded, "SF Pro Rounded", "DM Sans", sans-serif; font-style:normal; font-weight:700; }
+  /* Curated looks (app 1.2.1): their own palette, with the accent on frames and the top rule. */
+  .look-minimal.own { background:var(--cover); color:var(--on); border-top-color:var(--accent); }
+  .look-cute.own h1, .look-cute.own .eyebrow { color:var(--on); }
+  .font-script h1 { font-family:"Pinyon Script", "Snell Roundhand", cursive; font-style:normal; font-weight:400; font-size:54px; line-height:1.1; }
+  .font-didone h1, .font-didone h2 { font-family:"Playfair Display", Didot, "Bodoni 72", serif; font-style:normal; font-weight:600; }
+  .font-typewriter h1, .font-typewriter h2, .font-typewriter .lookNote { font-family:"Courier Prime", "American Typewriter", monospace; font-style:normal; font-weight:700; letter-spacing:-.01em; }
+  .fx { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .fx i { position:absolute; top:-24px; display:block; font-style:normal; line-height:1; animation:fx-fall linear infinite; }
+  .fx.snow i { border-radius:50%; background:#fff; }
+  .fx.confetti i { border-radius:2px; }
+  .fx.sparkles i, .fx.bubbles i { top:auto; }
+  .fx.sparkles i { color:var(--accent); animation:fx-twinkle ease-in-out infinite; }
+  .fx.hearts i { color:var(--accent); opacity:.75; }
+  .fx.bubbles i { bottom:-30px; border-radius:50%; border:2px solid var(--accent); opacity:.6; animation:fx-rise linear infinite; }
+  @keyframes fx-fall { from { transform:translateY(0) rotate(0); } to { transform:translateY(var(--h, 700px)) rotate(240deg); } }
+  @keyframes fx-rise { from { transform:translateY(0); } to { transform:translateY(calc(-1 * var(--h, 700px))); } }
+  @keyframes fx-twinkle { 0%, 100% { opacity:.15; transform:scale(.7); } 50% { opacity:.95; transform:scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .fx i { animation:none !important; top:auto; } }
   .font-modern h1, .font-modern h2, .font-modern .lookNote { font-family:"DM Sans", -apple-system, sans-serif; font-style:normal; font-weight:700; letter-spacing:-.01em; }
 </style>
 </head>
 <body>
 <header class="hero">
+  <div class="fx" id="fx" aria-hidden="true"></div>
   <div class="wrap">
     <div class="eyebrow" id="eyebrow">You're invited</div>
     <div class="stickers" id="stickers" aria-hidden="true"></div>
@@ -275,6 +294,39 @@
   function $(id) { return document.getElementById(id); }
   function text(id, v) { $(id).textContent = v; }
 
+  // Curated looks send their palette as hex; the rest keep the gathering's color.
+  function hex(v) { return typeof v === "string" && /^[0-9A-Fa-f]{6}$/.test(v) ? "#" + v : ""; }
+  function applyPalette(look, hero) {
+    var root = document.documentElement.style, bg = hex(look.bg), ink = hex(look.ink), acc = hex(look.accent);
+    if (bg) root.setProperty("--cover", bg);
+    if (ink) root.setProperty("--on", ink);
+    if (acc) { root.setProperty("--accent", acc); root.setProperty("--frame", acc); }
+    hero.classList.toggle("own", !!bg);
+  }
+  function applyEffect(kind) {
+    var fx = $("fx"); fx.className = "fx"; fx.textContent = "";
+    var kinds = ["confetti", "snow", "sparkles", "hearts", "bubbles"];
+    if (kinds.indexOf(kind) < 0) return;
+    fx.classList.add(kind);
+    var h = (document.querySelector(".hero").offsetHeight || 600) + 60;
+    var colors = [getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#F5E3A1", "#FFFFFF", "#F49FB2", "#8CCBC7"];
+    var n = kind === "snow" ? 40 : kind === "sparkles" ? 16 : 24;
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement("i");
+      var x = (i * 37 + 11) % 100, size = 6 + (i * 7) % 12, dur = 7 + (i * 13) % 9, delay = -((i * 17) % 14);
+      el.style.left = x + "%";
+      el.style.setProperty("--h", h + "px");
+      el.style.animationDuration = dur + "s";
+      el.style.animationDelay = delay + "s";
+      if (kind === "snow") { el.style.width = el.style.height = (size * 0.7) + "px"; el.style.opacity = 0.5 + (i % 4) * 0.12; }
+      if (kind === "confetti") { el.style.width = (size * 0.6) + "px"; el.style.height = (size * 1.4) + "px"; el.style.background = colors[i % colors.length]; el.style.opacity = 0.85; }
+      if (kind === "hearts") { el.textContent = "\u2665"; el.style.fontSize = (size + 6) + "px"; }
+      if (kind === "sparkles") { el.textContent = "\u2726"; el.style.fontSize = (size + 6) + "px"; el.style.top = ((i * 53) % 90) + "%"; el.style.animationDuration = (2 + i % 3) + "s"; }
+      if (kind === "bubbles") { el.style.width = el.style.height = (size * 1.6) + "px"; }
+      fx.appendChild(el);
+    }
+  }
+
   function render(d) {
     data = d;
     if (!d) { $("missing").hidden = false; text("title", "Invite not found"); return; }
@@ -292,6 +344,9 @@
     if (styles.indexOf(look.style) > 0) hero.classList.add("look-" + look.style);
     document.body.classList.toggle("font-rounded", look.font === "rounded");
     document.body.classList.toggle("font-modern", look.font === "modern");
+    ["script", "didone", "typewriter"].forEach(function (f) { document.body.classList.toggle("font-" + f, look.font === f); });
+    applyPalette(look, hero);
+    applyEffect(look.effect);
     var head = (look.headline || "").trim() || "You're invited";
     var emo = typeof look.motif_emoji === "string" ? look.motif_emoji.slice(0, 4) : "";
     text("eyebrow", d.host_name ? d.host_name + " \u00b7 " + head : head);
