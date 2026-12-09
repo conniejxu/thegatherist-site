@@ -7,7 +7,7 @@
 <meta name="description" content="RSVP and pick what to bring.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&family=Pinyon+Script&family=Playfair+Display:wght@600&family=Courier+Prime:wght@400;700&family=Jost:wght@400;500;700&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&family=Pinyon+Script&family=Playfair+Display:wght@600&family=Courier+Prime:wght@400;700&family=Jost:wght@400;500;700&family=Oswald:wght@600&family=Caveat:wght@600&family=Dancing+Script:wght@700&family=Libre+Baskerville:ital,wght@0,700;1,400&family=Cinzel:wght@700&family=Gochi+Hand&family=Montserrat:wght@800&display=swap" rel="stylesheet">
 <style>
   :root { --cover:#5A1A3C; --on:#FBF7EC; --page:#FBF7EC; --ink:#32142A; --muted:#75606B; --card:#FFFDF8; --line:#EBE0CF; --tint:#F7EEDB; --butter:#F5E3A1; --accent:#F5E3A1; }
   * { box-sizing:border-box; }
@@ -114,6 +114,12 @@
   .look-minimal.own { background:var(--cover); color:var(--on); border-top-color:var(--accent); }
   .look-cute.own h1, .look-cute.own .eyebrow { color:var(--on); }
   .font-script h1 { font-family:"Pinyon Script", "Snell Roundhand", cursive; font-style:normal; font-weight:400; font-size:54px; line-height:1.1; }
+  .font-handwritten h1, .font-handwritten h2 { font-family:"Caveat", "Noteworthy", cursive; font-style:normal; font-weight:600; font-size:52px; }
+  .font-brush h1, .font-brush h2 { font-family:"Dancing Script", "Bradley Hand", cursive; font-style:normal; font-weight:700; }
+  .font-storybook h1, .font-storybook h2 { font-family:"Libre Baskerville", Baskerville, serif; font-style:normal; font-weight:700; }
+  .font-engraved h1, .font-engraved h2 { font-family:"Cinzel", Copperplate, serif; font-style:normal; font-weight:700; letter-spacing:.04em; }
+  .font-chalk h1, .font-chalk h2, .font-chalk .lookNote { font-family:"Gochi Hand", "Chalkboard SE", cursive; font-style:normal; font-weight:400; }
+  .font-heavy h1, .font-heavy h2 { font-family:"Montserrat", "Avenir Next", sans-serif; font-style:normal; font-weight:800; letter-spacing:-.01em; }
   .font-didone h1, .font-didone h2 { font-family:"Playfair Display", Didot, "Bodoni 72", serif; font-style:normal; font-weight:600; }
   .font-typewriter h1, .font-typewriter h2, .font-typewriter .lookNote { font-family:"Courier Prime", "American Typewriter", monospace; font-style:normal; font-weight:700; letter-spacing:-.01em; }
   .fx { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
@@ -538,7 +544,7 @@
     if (styles.indexOf(look.style) > 0) hero.classList.add("look-" + look.style);
     document.body.classList.toggle("font-rounded", look.font === "rounded");
     document.body.classList.toggle("font-modern", look.font === "modern");
-    ["script", "didone", "typewriter"].forEach(function (f) { document.body.classList.toggle("font-" + f, look.font === f); });
+    ["script", "didone", "typewriter", "handwritten", "brush", "storybook", "engraved", "chalk", "heavy"].forEach(function (f) { document.body.classList.toggle("font-" + f, look.font === f); });
     applyPalette(look, hero);
     applyEffect(look.effect);
     applyOrnaments(look);
