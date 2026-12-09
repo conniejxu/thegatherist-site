@@ -128,15 +128,56 @@
   @keyframes fx-twinkle { 0%, 100% { opacity:.15; transform:scale(.7); } 50% { opacity:.95; transform:scale(1); } }
   @media (prefers-reduced-motion: reduce) { .fx i { animation:none !important; top:auto; } }
   .font-modern h1, .font-modern h2, .font-modern .lookNote { font-family:"DM Sans", -apple-system, sans-serif; font-style:normal; font-weight:700; letter-spacing:-.01em; }
+  /* Stationery treatment (app 1.2.1): centered type, spaced capitals, fine drawn ornaments, no emoji. */
+  .hero { text-align:center; padding:84px 28px 64px; }
+  .hero .wrap { z-index:1; }
+  .hero .eyebrow { display:flex; align-items:center; justify-content:center; gap:14px; font-size:11px; letter-spacing:.32em; color:var(--accent); opacity:1; }
+  .hero .eyebrow::before, .hero .eyebrow::after { content:""; width:28px; height:1px; background:currentColor; opacity:.8; flex:none; }
+  .hero h1 { font-size:48px; margin:18px 0 18px; }
+  .divider { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 auto 18px; color:var(--accent); }
+  .divider::before, .divider::after { content:""; width:38px; height:1px; background:currentColor; }
+  .divider i { width:7px; height:7px; background:currentColor; transform:rotate(45deg); }
+  .hero .when { font-size:13px; letter-spacing:.16em; text-transform:uppercase; line-height:1.8; opacity:.9; }
+  .hero .when#when { font-family:Newsreader, Georgia, serif; font-style:italic; font-size:21px; line-height:1.35; letter-spacing:0; text-transform:none; opacity:1; margin-bottom:8px; text-wrap:balance; }
+  .hero .chips { justify-content:center; }
+  .hero .lookNote { font-size:20px; margin:14px 0 6px; }
+  .stickers { display:none; }
+  .orn { position:absolute; pointer-events:none; color:var(--accent); z-index:0; }
+  .orn.tr { top:20px; right:18px; width:84px; height:84px; }
+  @media (min-width:600px) { .orn.tr { width:120px; height:120px; } .orn.bl { width:84px; height:84px; } }
+  .orn.bl { bottom:18px; left:18px; width:60px; height:60px; transform:scaleX(-1); opacity:.8; }
+  .orn svg { width:100%; height:100%; overflow:visible; }
+  .look-classic, .hero:not([class*="look-"]) { box-shadow:inset 0 0 0 14px var(--cover), inset 0 0 0 15px color-mix(in srgb, var(--on) 25%, transparent); }
+  .look-elegant .wrap { border:none; outline:none; padding:0; }
+  .look-elegant { box-shadow:inset 0 0 0 12px var(--cover), inset 0 0 0 14px var(--frame, #CDA866), inset 0 0 0 19px var(--cover), inset 0 0 0 20px var(--frame, #CDA866); }
+  .look-elegant .eyebrow { letter-spacing:.32em; }
+  .look-retro { box-shadow:inset 0 0 0 12px transparent, inset 0 0 0 14px var(--accent); background-image:repeating-conic-gradient(from 0deg at 50% 110%, rgba(255,255,255,.05) 0 6deg, transparent 6deg 14deg); }
+  .look-garden::before, .look-garden::after { content:none; }
+  .look-confetti { background-image:none; }
+  .look-cute .wrap { border:1px solid color-mix(in srgb, var(--cover) 45%, transparent); box-shadow:0 10px 30px rgba(0,0,0,.08); border-radius:22px; padding:32px 22px; }
+  .look-cute .eyebrow, .look-cute .divider { color:var(--cover); }
+  .look-cute.own .eyebrow, .look-cute.own .divider { color:var(--on); }
+  .look-minimal { text-align:left; border-top:0; }
+  .look-minimal .eyebrow { justify-content:flex-start; }
+  .look-minimal .eyebrow::before, .look-minimal .eyebrow::after { content:none; }
+  .look-minimal .divider { justify-content:flex-start; margin-left:0; }
+  .look-minimal .divider::before, .look-minimal .divider i { display:none; }
+  .look-minimal .divider::after { width:44px; height:2px; }
+  .look-minimal .chips { justify-content:flex-start; }
+  .fx.sparkles i svg, .fx.hearts i svg { width:100%; height:100%; display:block; }
+  .fx.hearts i { opacity:.6; }
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="fx" id="fx" aria-hidden="true"></div>
+  <div class="orn tr" id="ornA" aria-hidden="true"></div>
+  <div class="orn bl" id="ornB" aria-hidden="true"></div>
   <div class="wrap">
     <div class="eyebrow" id="eyebrow">You're invited</div>
     <div class="stickers" id="stickers" aria-hidden="true"></div>
     <h1 id="title">Loading the invite…</h1>
+    <div class="divider" aria-hidden="true"><i></i></div>
     <p class="lookNote" id="lookNote" hidden></p>
     <div class="when" id="when"></div>
     <div class="when" id="where"></div>
@@ -303,13 +344,45 @@
     if (acc) { root.setProperty("--accent", acc); root.setProperty("--frame", acc); }
     hero.classList.toggle("own", !!bg);
   }
+  // Fine-line ornaments, drawn to match the app's card.
+  var SPARKLE = '<path d="M50 0 Q50 50 100 50 Q50 50 50 100 Q50 50 0 50 Q50 50 50 0Z" fill="currentColor"/>';
+  var HEART = '<path d="M50 90 C-12 52 20 -8 50 26 C80 -8 112 52 50 90Z" fill="none" stroke="currentColor" stroke-width="4"/>';
+  function sprig(leaves) {
+    var d = "M6 96 Q30 30 94 6", t, i;
+    for (i = 0; i < leaves; i++) {
+      t = 0.16 + i * (0.78 / (leaves - 1));
+      var u = 1 - t, x = u*u*6 + 2*u*t*30 + t*t*94, y = u*u*96 + 2*u*t*30 + t*t*6;
+      var dx = 2*u*(30-6) + 2*t*(94-30), dy = 2*u*(30-96) + 2*t*(6-30), a = Math.atan2(dy, dx) + (i % 2 ? -0.75 : 0.75);
+      var L = 26 - i * 1.6, tx = x + Math.cos(a) * L, ty = y + Math.sin(a) * L, mx = (x + tx) / 2, my = (y + ty) / 2;
+      var nx = -Math.sin(a) * L * 0.32, ny = Math.cos(a) * L * 0.32;
+      d += " M" + x.toFixed(1) + " " + y.toFixed(1) + " Q" + (mx+nx).toFixed(1) + " " + (my+ny).toFixed(1) + " " + tx.toFixed(1) + " " + ty.toFixed(1) +
+           " Q" + (mx-nx).toFixed(1) + " " + (my-ny).toFixed(1) + " " + x.toFixed(1) + " " + y.toFixed(1);
+    }
+    return '<path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  var BALLOON = function (x, s, r) { return '<g transform="translate(' + x + ' 0) rotate(' + r + ' 20 60) scale(' + s + ')" fill="none" stroke="currentColor" stroke-width="2.4"><ellipse cx="20" cy="22" rx="16" ry="21"/><path d="M18 45 L20 43 L22 45Z M20 45 C28 58 10 70 18 96"/></g>'; };
+  var COUPE = function (x, r) { return '<g transform="translate(' + x + ' 20) rotate(' + r + ' 22 30)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 6 H42 Q40 26 22 26 Q4 26 2 6Z M22 26 V56 M12 58 Q22 54 32 58"/></g>'; };
+  var ORN = {
+    sparkles: '<svg viewBox="0 0 100 100"><g transform="translate(46 4) scale(.4 .54)">' + SPARKLE + '</g><g transform="translate(8 50) scale(.2 .27)">' + SPARKLE + '</g><g transform="translate(74 62) scale(.22 .3)">' + SPARKLE + '</g></svg>',
+    hearts: '<svg viewBox="0 0 100 100"><g transform="translate(30 6) scale(.5) rotate(-10 50 50)">' + HEART + '</g><g transform="translate(70 56) scale(.26)"><path d="M50 90 C-12 52 20 -8 50 26 C80 -8 112 52 50 90Z" fill="currentColor"/></g><g transform="translate(6 62) scale(.22)">' + HEART + '</g></svg>',
+    flowers: '<svg viewBox="0 0 100 100">' + sprig(8) + '</svg>',
+    balloons: '<svg viewBox="0 0 100 100">' + BALLOON(4, .85, -12) + BALLOON(32, 1, 0) + BALLOON(62, .8, 14) + '</svg>',
+    cocktails: '<svg viewBox="0 0 100 100">' + COUPE(2, -16) + COUPE(54, 16) + '<g transform="translate(44 2) scale(.12 .16)">' + SPARKLE + '</g></svg>',
+    paws: '<svg viewBox="0 0 100 100" fill="currentColor">' + [0, 1, 2].map(function (i) { var x = 70 - i * 26, y = 10 + i * 28; return '<g transform="translate(' + x + ' ' + y + ') rotate(-30 12 12) scale(.9)" opacity="' + (0.9 - i * 0.2) + '"><ellipse cx="12" cy="17" rx="7" ry="6"/><ellipse cx="3" cy="9" rx="3" ry="3.6"/><ellipse cx="9" cy="3.5" rx="3" ry="3.6"/><ellipse cx="16" cy="3.5" rx="3" ry="3.6"/><ellipse cx="22" cy="9" rx="3" ry="3.6"/></g>'; }).join("") + '</svg>'
+  };
+  ORN.stars = ORN.sparkles;
+  function applyOrnaments(look) {
+    var m = look.style === "garden" ? "flowers" : look.motif, svg = ORN[m] || "";
+    $("ornA").innerHTML = svg; $("ornB").innerHTML = svg;
+  }
   function applyEffect(kind) {
     var fx = $("fx"); fx.className = "fx"; fx.textContent = "";
     var kinds = ["confetti", "snow", "sparkles", "hearts", "bubbles"];
     if (kinds.indexOf(kind) < 0) return;
     fx.classList.add(kind);
     var h = (document.querySelector(".hero").offsetHeight || 600) + 60;
-    var colors = [getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#F5E3A1", "#FFFFFF", "#F49FB2", "#8CCBC7"];
+    var acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#F5E3A1";
+    var colors = [acc, "rgba(255,255,255,.8)", acc, "color-mix(in srgb, " + acc + " 55%, transparent)"];
     var n = kind === "snow" ? 40 : kind === "sparkles" ? 16 : 24;
     for (var i = 0; i < n; i++) {
       var el = document.createElement("i");
@@ -320,8 +393,8 @@
       el.style.animationDelay = delay + "s";
       if (kind === "snow") { el.style.width = el.style.height = (size * 0.7) + "px"; el.style.opacity = 0.5 + (i % 4) * 0.12; }
       if (kind === "confetti") { el.style.width = (size * 0.6) + "px"; el.style.height = (size * 1.4) + "px"; el.style.background = colors[i % colors.length]; el.style.opacity = 0.85; }
-      if (kind === "hearts") { el.textContent = "\u2665"; el.style.fontSize = (size + 6) + "px"; }
-      if (kind === "sparkles") { el.textContent = "\u2726"; el.style.fontSize = (size + 6) + "px"; el.style.top = ((i * 53) % 90) + "%"; el.style.animationDuration = (2 + i % 3) + "s"; }
+      if (kind === "hearts") { el.innerHTML = '<svg viewBox="0 0 100 100">' + HEART + '</svg>'; el.style.width = el.style.height = (size + 8) + "px"; }
+      if (kind === "sparkles") { el.innerHTML = '<svg viewBox="0 0 100 100">' + SPARKLE + '</svg>'; el.style.width = (size + 4) + "px"; el.style.height = (size + 4) * 1.35 + "px"; el.style.top = ((i * 53) % 90) + "%"; el.style.animationDuration = (2 + i % 3) + "s"; }
       if (kind === "bubbles") { el.style.width = el.style.height = (size * 1.6) + "px"; }
       fx.appendChild(el);
     }
@@ -347,6 +420,7 @@
     ["script", "didone", "typewriter"].forEach(function (f) { document.body.classList.toggle("font-" + f, look.font === f); });
     applyPalette(look, hero);
     applyEffect(look.effect);
+    applyOrnaments(look);
     var head = (look.headline || "").trim() || "You're invited";
     var emo = typeof look.motif_emoji === "string" ? look.motif_emoji.slice(0, 4) : "";
     text("eyebrow", d.host_name ? d.host_name + " \u00b7 " + head : head);
