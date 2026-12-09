@@ -304,7 +304,10 @@
       text("when", t.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " at " +
         t.toLocaleTimeString(undefined, tf) + (d.ends_at ? "\u2013" + new Date(d.ends_at).toLocaleTimeString(undefined, tf) : ""));
     }
-    text("where", [d.location, d.address].filter(Boolean).join(" · "));
+    var hiddenLine = !d.address_hidden ? "" :
+      d.me_approval === "pending" ? "Address shared once the host confirms your spot" :
+      d.me_approval === "declined" ? "" : "Address shared once you reply";
+    text("where", [d.location, d.address, hiddenLine].filter(Boolean).join(" · "));
     $("pups").hidden = !d.pups_welcome;
     $("kids").hidden = !d.kids_welcome;
     $("kidsField").hidden = !d.kids_welcome;
@@ -327,6 +330,9 @@
       if (!$("dietary").value) $("dietary").value = d.me.dietary || "";
       if (!$("note").value) $("note").value = d.me.note || "";
       $("send").textContent = "Update my answer";
+      if (d.me_approval === "pending" && !isNo(d.me.rsvp)) {
+        $("sent").hidden = false; text("sent", "Your reply is with the host. The address shows here once they confirm your spot.");
+      }
     }
 
     var slots = d.slots || [];
@@ -546,7 +552,9 @@
       .then(function (d) {
         render(d);
         $("sent").hidden = false;
-        text("sent", choice === "going" ? "You're on the list. See you there!" : choice === "maybe" ? "Got it. Update anytime from this page." : "Thanks for letting the host know.");
+        text("sent", d && d.me_approval === "pending" && !isNo(choice) ? "Thanks! The host will confirm your spot, and the address shows here once they do." :
+          d && d.me_approval === "declined" ? "Thanks for replying. The host isn't able to add more guests to this one." :
+          choice === "going" ? "You're on the list. See you there!" : choice === "maybe" ? "Got it. Update anytime from this page." : "Thanks for letting the host know.");
         $("oneTap").hidden = true; $("send").textContent = "Update my answer";
         showGift();
         if (isNo(choice) && !$("giftCard").hidden) $("giftCard").scrollIntoView({ behavior: "smooth", block: "start" });
