@@ -53,7 +53,7 @@
     <p class="muted">Their note</p>
     <p id="note"></p>
   </div>
-  <div class="card">
+  <div class="card" id="steps">
     <ol>
       <li>Get The Gatherist on your iPhone.</li>
       <li>Come back to this page and tap Open in The Gatherist.</li>
@@ -66,14 +66,43 @@
   // The playbook lives in the part of the link after #, which browsers never send to a server.
   const code = location.hash.slice(1);
   const $ = id => document.getElementById(id);
-  if (code) $("open").href = "gatherist://playbook?d=" + code;
+  const sealed = code.startsWith("s1.");
+  if (code) $("open").href = sealed ? "gatherist://playbook?s=" + code.slice(3) : "gatherist://playbook?d=" + code;
   // The Smart App Banner's Open button hands the app this page's address.
   document.querySelector('meta[name="apple-itunes-app"]').content = "app-id=6843156288, app-argument=" + location.href;
+  const unb64 = s => { let b = s.replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "="; return Uint8Array.from(atob(b), c => c.charCodeAt(0)); };
+  // A link that can expire or be canceled: the key comes from the server while the link is active.
+  async function unseal() {
+    const [id, box] = code.slice(3).split(".");
+    const KEY = "sb_publishable_-LWGYK6tH8J8PkJgu-_YEw_-Fl0L4aG";
+    const r = await fetch("https://bkrhwgffmqufqlpgsssj.supabase.co/rest/v1/rpc/gather_playbook_key", {
+      method: "POST",
+      headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_id: id })
+    });
+    const reply = await r.json();
+    if (reply.status !== "active") return reply.status || "missing";
+    const all = unb64(box);
+    const key = await crypto.subtle.importKey("raw", unb64(reply.key), "AES-GCM", false, ["decrypt"]);
+    return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, key, all.slice(12)));
+  }
+  function gone(status) {
+    $("title").textContent = status === "canceled" ? "This link was " : "This link has ";
+    const em = document.createElement("em"); em.textContent = status === "canceled" ? "canceled." : (status === "expired" ? "expired." : "stopped working."); $("title").append(em);
+    $("lead").textContent = "Ask the person who sent it for a new one.";
+    $("open").hidden = true;
+    $("steps").hidden = true;
+  }
   async function read() {
     try {
-      let b = code.replace(/-/g, "+").replace(/_/g, "/");
-      while (b.length % 4) b += "=";
-      const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+      let bytes;
+      if (sealed) {
+        const out = await unseal();
+        if (typeof out === "string") { gone(out); return; }
+        bytes = out;
+      } else {
+        bytes = unb64(code);
+      }
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
       const p = JSON.parse(await new Response(stream).text());
       const name = String(p.name || "").slice(0, 120);
