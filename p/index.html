@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A hosting playbook · The Gatherist</title>
+<meta name="description" content="Someone handed you their hosting playbook on The Gatherist.">
+<meta name="robots" content="noindex">
+<meta name="apple-itunes-app" content="app-id=6843156288">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --cover:#5A1A3C; --on:#FBF7EC; --page:#FBF7EC; --ink:#32142A; --muted:#75606B; --card:#FFFDF8; --line:#EBE0CF; --butter:#F5E3A1; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font-family:"DM Sans", -apple-system, sans-serif; }
+  .hero { background:var(--cover); color:var(--on); padding:56px 20px 44px; }
+  .wrap { max-width:480px; margin:0 auto; }
+  .eyebrow { font-weight:700; font-size:12px; letter-spacing:.18em; text-transform:uppercase; opacity:.85; }
+  h1 { font-family:Newsreader, Georgia, serif; font-weight:400; font-size:42px; line-height:1.08; margin:12px 0 0; text-wrap:balance; }
+  h1 em { font-style:italic; }
+  main { max-width:480px; margin:0 auto; padding:24px 20px 48px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; margin:0 0 18px; }
+  p { font-size:15px; line-height:1.55; margin:0 0 12px; text-wrap:pretty; }
+  .muted { color:var(--muted); font-size:13px; }
+  .code { font-family:Newsreader, Georgia, serif; font-size:40px; letter-spacing:.04em; text-align:center; margin:6px 0 4px; }
+  .btn { display:block; width:100%; text-align:center; text-decoration:none; font-weight:700; font-size:16px; min-height:52px; line-height:52px; border-radius:999px; background:var(--cover); color:var(--on); margin-top:14px; border:0; font-family:inherit; cursor:pointer; }
+  .btn.line { background:transparent; color:var(--cover); border:1.5px solid var(--cover); line-height:49px; }
+  ol { padding-left:20px; margin:0; font-size:15px; line-height:1.7; }
+  footer { text-align:center; padding:8px 20px 40px; }
+  footer a { color:var(--muted); font-size:13px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow" id="from">A playbook for you</div>
+    <h1 id="title">It's your turn to <em>host.</em></h1>
+  </div>
+</header>
+<main>
+  <div class="card">
+    <p id="lead">Someone handed you their playbook: the checklist, budget, sign-ups, run of show, and their notes.</p>
+    <p class="muted" id="stats" hidden></p>
+    <a class="btn" id="open" href="#">Open in The Gatherist</a>
+    <a class="btn line" href="https://apps.apple.com/app/id6843156288">Get The Gatherist</a>
+  </div>
+  <div class="card" id="lockCard" hidden>
+    <p><strong>Emails and phone numbers are included, locked.</strong></p>
+    <p class="muted">They open only in The Gatherist app, with the passcode the sender gives you.</p>
+  </div>
+  <div class="card" id="noteCard" hidden>
+    <p class="muted">Their note</p>
+    <p id="note"></p>
+  </div>
+  <div class="card">
+    <ol>
+      <li>Get The Gatherist on your iPhone.</li>
+      <li>Come back to this page and tap Open in The Gatherist.</li>
+      <li>Plan it, or save it to your templates for later.</li>
+    </ol>
+  </div>
+</main>
+<footer><a href="/">The Gatherist</a> · <a href="/privacy/">Privacy</a></footer>
+<script>
+  // The playbook lives in the part of the link after #, which browsers never send to a server.
+  const code = location.hash.slice(1);
+  const $ = id => document.getElementById(id);
+  if (code) $("open").href = "gatherist://playbook?d=" + code;
+  // The Smart App Banner's Open button hands the app this page's address.
+  document.querySelector('meta[name="apple-itunes-app"]').content = "app-id=6843156288, app-argument=" + location.href;
+  async function read() {
+    try {
+      let b = code.replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      const bytes = Uint8Array.from(atob(b), c => c.charCodeAt(0));
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      const p = JSON.parse(await new Response(stream).text());
+      const name = String(p.name || "").slice(0, 120);
+      if (p.from) { const f = String(p.from).slice(0, 80); $("from").textContent = "From " + f; $("lead").textContent = f + " handed you their playbook: the checklist, budget, sign-ups, run of show, and their notes."; }
+      if (name) { $("title").textContent = name + " "; const em = document.createElement("em"); em.textContent = "is yours."; $("title").append(em); document.title = name + " playbook · The Gatherist"; }
+      const bits = [];
+      const years = Array.isArray(p.years) ? p.years : [];
+      if (years.length > 1) bits.push("Hosted " + years.length + " times, " + years[0] + " to " + years[years.length - 1]);
+      if (Array.isArray(p.tasks) && p.tasks.length) bits.push(p.tasks.length === 1 ? "1 task" : p.tasks.length + " tasks");
+      if (Array.isArray(p.slots) && p.slots.length) bits.push(p.slots.length === 1 ? "1 sign-up" : p.slots.length + " sign-ups");
+      if (bits.length) { $("stats").textContent = bits.join(" · "); $("stats").hidden = false; }
+      if (p.locked) $("lockCard").hidden = false;
+      if (p.note) { $("note").textContent = String(p.note).slice(0, 2000); $("noteCard").hidden = false; }
+    } catch (e) { /* An older browser or a cut-off link: the buttons still work. */ }
+  }
+  if (code) read();
+</script>
+</body>
+</html>
