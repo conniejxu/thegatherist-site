@@ -179,6 +179,28 @@
   .seal svg { width:100%; height:100%; }
   .seal b { position:absolute; inset:0; display:grid; place-items:center; font:italic 400 38px/1 Newsreader, Georgia, serif; color:color-mix(in srgb,var(--accent) 45%,#000); text-shadow:0 1px 0 color-mix(in srgb,var(--accent) 50%,#fff); padding-top:2px; }
   .look-garden .wrap { border:1.5px solid var(--accent); border-radius:999px 999px 0 0; padding:56px 22px 36px; }
+  /* Minimal pass: fewer, finer elements and more air. */
+  .hero.sealed .seal { display:none; }
+  .hero::after { opacity:.18; }
+  .hero { --glow:.07; --vig:.18; padding:96px 32px 80px; }
+  .hero.light { --glow:.25; --vig:.04; }
+  .hero h1 { font-size:40px; margin:22px 0 22px; letter-spacing:-.005em; }
+  .hero .eyebrow { font-size:10px; letter-spacing:.38em; font-weight:500; }
+  .hero .eyebrow::before, .hero .eyebrow::after { width:20px; }
+  .divider::before, .divider::after { width:24px; }
+  .divider i { width:5px; height:5px; }
+  .hero .when { font-size:11px; letter-spacing:.24em; }
+  .hero .when#when { font-size:19px; }
+  .orn.bl { display:none; }
+  .orn.tr { top:26px; left:50%; right:auto; width:46px; height:46px; margin-left:-23px; }
+  @media (min-width:600px) { .orn.tr { width:56px; height:56px; margin-left:-28px; } }
+  .look-elegant { box-shadow:inset 0 0 0 14px var(--cover), inset 0 0 0 15px var(--frame, #CDA866), inset 0 0 0 18px var(--cover), inset 0 0 0 18.5px color-mix(in srgb, var(--frame, #CDA866) 60%, transparent); }
+  .look-classic, .hero:not([class*="look-"]) { box-shadow:inset 0 0 0 14px var(--cover), inset 0 0 0 15px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .look-retro { background-image:none; box-shadow:inset 0 0 0 14px var(--cover), inset 0 0 0 15px var(--accent); }
+  .look-garden .wrap { border-width:1px; }
+  .look-cute .wrap { border:0; box-shadow:0 14px 40px rgba(0,0,0,.07); }
+  .hero.foiled h1 { filter:none; }
+  .fx.snow i { max-width:6px; max-height:6px; opacity:.7; }
 </style>
 </head>
 <body>
@@ -408,7 +430,7 @@
     var h = (document.querySelector(".hero").offsetHeight || 600) + 60;
     var acc = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#F5E3A1";
     var colors = [acc, "rgba(255,255,255,.8)", acc, "color-mix(in srgb, " + acc + " 55%, transparent)"];
-    var n = kind === "snow" ? 40 : kind === "sparkles" ? 16 : 24;
+    var n = kind === "snow" ? 24 : kind === "sparkles" ? 8 : 12;
     for (var i = 0; i < n; i++) {
       var el = document.createElement("i");
       var x = (i * 37 + 11) % 100, size = 6 + (i * 7) % 12, dur = 7 + (i * 13) % 9, delay = -((i * 17) % 14);
