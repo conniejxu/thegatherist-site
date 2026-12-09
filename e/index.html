@@ -7,7 +7,7 @@
 <meta name="description" content="RSVP and pick what to bring.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&family=Pinyon+Script&family=Playfair+Display:wght@600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&family=Pinyon+Script&family=Playfair+Display:wght@600&family=Courier+Prime:wght@400;700&family=Jost:wght@400;500;700&family=Oswald:wght@600&display=swap" rel="stylesheet">
 <style>
   :root { --cover:#5A1A3C; --on:#FBF7EC; --page:#FBF7EC; --ink:#32142A; --muted:#75606B; --card:#FFFDF8; --line:#EBE0CF; --tint:#F7EEDB; --butter:#F5E3A1; --accent:#F5E3A1; }
   * { box-sizing:border-box; }
@@ -105,10 +105,11 @@
   .look-cute h1, .look-cute .eyebrow { color:var(--cover); }
   .look-cute .badge.soft { background:var(--tint); color:var(--ink); }
   .look-retro { text-align:center; background-image:repeating-conic-gradient(from 0deg at 50% 110%, rgba(255,255,255,.09) 0 6deg, transparent 6deg 14deg); }
-  .look-retro h1 { font-family:"DM Sans", sans-serif; font-style:normal; font-weight:700; letter-spacing:-.02em; }
+  .look-retro h1 { font-family:"Futura Condensed ExtraBold", "Futura-CondensedExtraBold", Oswald, sans-serif; font-style:normal; font-weight:600; letter-spacing:.005em; }
   .look-minimal { background:var(--page); color:var(--cover); border-top:8px solid var(--cover); }
   .look-minimal .badge.soft { background:var(--tint); color:var(--ink); }
-  .font-rounded h1, .font-rounded h2, .font-rounded .lookNote { font-family:ui-rounded, "SF Pro Rounded", "DM Sans", sans-serif; font-style:normal; font-weight:700; }
+  .font-rounded h1, .font-rounded h2, .font-rounded .lookNote { font-family:Futura, Jost, sans-serif; font-style:normal; font-weight:700; }
+  .font-rounded .lookNote { font-weight:400; }
   /* Curated looks (app 1.2.1): their own palette, with the accent on frames and the top rule. */
   .look-minimal.own { background:var(--cover); color:var(--on); border-top-color:var(--accent); }
   .look-cute.own h1, .look-cute.own .eyebrow { color:var(--on); }
@@ -127,7 +128,12 @@
   @keyframes fx-rise { from { transform:translateY(0); } to { transform:translateY(calc(-1 * var(--h, 700px))); } }
   @keyframes fx-twinkle { 0%, 100% { opacity:.15; transform:scale(.7); } 50% { opacity:.95; transform:scale(1); } }
   @media (prefers-reduced-motion: reduce) { .fx i { animation:none !important; top:auto; } }
-  .font-modern h1, .font-modern h2, .font-modern .lookNote { font-family:"DM Sans", -apple-system, sans-serif; font-style:normal; font-weight:700; letter-spacing:-.01em; }
+  .font-modern h1, .font-modern h2 { font-family:"Futura Condensed ExtraBold", "Futura-CondensedExtraBold", Oswald, sans-serif; font-style:normal; font-weight:600; letter-spacing:.005em; }
+  .font-modern .lookNote { font-family:Futura, Jost, sans-serif; font-style:normal; font-weight:400; }
+  /* The card's small capitals: Optima for serif looks, Futura for the sans looks. */
+  .hero .eyebrow, .hero #where { font-family:Optima, "Jost", sans-serif; }
+  .font-modern .hero .eyebrow, .font-modern .hero #where,
+  .font-rounded .hero .eyebrow, .font-rounded .hero #where { font-family:Futura, Jost, sans-serif; }
   /* Stationery treatment (app 1.2.1): centered type, spaced capitals, fine drawn ornaments, no emoji. */
   .hero { text-align:center; padding:84px 28px 64px; }
   .hero .wrap { z-index:1; }
@@ -200,7 +206,31 @@
   .look-garden .wrap { border-width:1px; }
   .look-cute .wrap { border:0; box-shadow:0 14px 40px rgba(0,0,0,.07); }
   .hero.foiled h1 { filter:none; }
+  /* A little play on party looks: a stacked, tilted card and a bolder motif. */
+  .look-cute .wrap { transform:rotate(-1.2deg); box-shadow:0 14px 40px rgba(0,0,0,.08), 12px 10px 0 0 color-mix(in srgb, var(--cover) 40%, #fff); }
+  .look-cute .orn.tr, .look-retro .orn.tr, .look-confetti .orn.tr { width:62px; height:62px; margin-left:-31px; transform:rotate(-8deg); }
+  .look-retro { box-shadow:inset 0 0 0 14px var(--cover), inset 0 0 0 15.5px var(--accent), inset 6px 6px 0 20px var(--cover), inset 6px 6px 0 21px color-mix(in srgb, var(--on) 30%, transparent); }
   .fx.snow i { max-width:6px; max-height:6px; opacity:.7; }
+  /* Curated artwork: the card's own illustration behind the words, at the card's proportions. */
+  .hero.has-art { aspect-ratio:1080 / 1350; max-width:540px; margin:0 auto; background-size:100% auto, auto; background-repeat:no-repeat; background-position:top center; box-shadow:none; }
+  .hero.has-art .wrap { border:0; box-shadow:none; transform:none; padding:0; border-radius:0; background:none; }
+  .hero.has-art .wrap::before, .hero.has-art .wrap::after { display:none; }
+  .hero.has-art .orn, .hero.has-art .seal { display:none; }
+  /* Words inside the artwork shrink together (--k) until they fit the space the art leaves. */
+  .hero.has-art { overflow:hidden; --k:1; }
+  .hero.has-art .eyebrow { white-space:nowrap; overflow:hidden; font-size:calc(11px * var(--k)); }
+  .hero.has-art h1 { font-size:calc(34px * var(--k)); }
+  .hero.has-art .when { font-size:calc(14px * var(--k)); }
+  .hero.has-art .when#when { font-size:calc(17px * var(--k)); }
+  .hero.has-art .lookNote { font-size:calc(17px * var(--k)); }
+  @media (min-width:540px) { .hero.has-art h1 { font-size:calc(42px * var(--k)); } }
+  .hero[data-num]::before { content:attr(data-num); position:absolute; inset:0; display:grid; place-items:center; font:400 min(78vw,420px)/1 "Playfair Display", Didot, serif; color:color-mix(in srgb, var(--accent) 16%, transparent); pointer-events:none; }
+  .hero.art-neonNumeral[data-num]::before { font-family:"Futura Condensed ExtraBold", Oswald, sans-serif; font-weight:600; color:color-mix(in srgb, var(--accent) 24%, transparent); text-shadow:0 0 24px var(--accent), 0 0 70px color-mix(in srgb, var(--accent) 50%, transparent); }
+  .hero.art-neonNumeral { box-shadow:inset 0 0 0 20px var(--cover), inset 0 0 0 22px var(--accent); }
+  .hero.has-art .wrap { position:relative; }
+  .hero.has-art { display:flex; flex-direction:column; justify-content:center; }
+  .hero.has-art > * { flex:0 0 auto; }
+  .hero.art-books, .hero.art-candles { justify-content:flex-start; }
 </style>
 </head>
 <body>
@@ -418,6 +448,50 @@
     var m = ((title || "").match(/[A-Za-z]/) || ["G"])[0].toUpperCase();
     $("seal").querySelector("b").textContent = m;
   }
+  // Signature artwork for curated looks, drawn by the app and saved as layers in /e/art/.
+  var ART = {"pink-champagne": "tower", "gold-balloons": "balloonArch", "neon-night": "neonNumeral", "milestone": "numeral", "disco": "disco", "martini-hour": "glassware", "tablescape": "gingham", "wine-night": "colorBlock", "blush-florals": "florals", "sage-linen": "branch", "something-blue": "bow", "winter-wonderland": "snowGlobe", "evergreen": "wreath", "midnight-gold": "deco", "festival-lights": "celestial", "be-mine": "heartFrame", "spring-brunch": "stamp", "summer-cookout": "bunting", "after-dark": "ticket", "game-night": "checker", "pup-party": "dots", "backyard": "lights", "pool-day": "waves", "candlelit": "candles", "supper-club": "placeSetting", "book-club": "books", "baby-blue": "clouds", "butter": "scallop", "sprinkles": "sprinkles", "cranberry": "garland", "harvest": "wheat", "petal-toss": "petals", "big-kid": "rainbow"}, ART_PAD = {"deco": [360, 160, 190, 160], "wreath": [350, 280, 350, 280], "snowGlobe": [300, 290, 430, 290], "ticket": [170, 170, 440, 170], "stamp": [330, 170, 230, 170], "bunting": [570, 140, 40, 140], "lights": [430, 140, 170, 140], "checker": [250, 140, 270, 140], "gingham": [210, 200, 250, 200], "celestial": [360, 140, 170, 140], "numeral": [150, 120, 150, 120], "neonNumeral": [150, 120, 150, 120], "colorBlock": [640, 120, 120, 120], "disco": [590, 140, 170, 140], "balloonArch": [707, 160, 153, 160], "florals": [460, 170, 420, 170], "waves": [170, 130, 440, 130], "bow": [490, 140, 70, 140], "heartFrame": [500, 140, 170, 140], "glassware": [610, 130, 140, 130], "tower": [630, 130, 140, 130], "pawTrail": [170, 150, 330, 150], "candles": [160, 150, 620, 150], "placeSetting": [380, 300, 380, 300], "books": [150, 140, 470, 140], "clouds": [340, 150, 400, 150], "scallop": [445, 150, 135, 150], "sprinkles": [250, 230, 280, 230], "garland": [532, 150, 158, 150], "wheat": [673, 150, 167, 150], "petals": [490, 130, 300, 200], "rainbow": [190, 150, 520, 150], "branch": [220, 280, 220, 200], "dots": [300, 230, 300, 230]};
+  var PHOTO = {"candlelit": [170, 150, 720, 150, 0, 0], "blush-florals": [420, 240, 420, 240, 0, 0], "disco": [620, 140, 170, 140, 0, 0], "gold-balloons": [470, 170, 170, 170, 0, 0], "martini-hour": [600, 140, 170, 140, 0, 0], "pink-champagne": [640, 150, 170, 150, 0, 0], "sprinkles": [230, 210, 230, 210, 0, 0], "baby-blue": [170, 150, 380, 150, 0, 0], "be-mine": [240, 230, 240, 230, 0, 0], "butter": [170, 160, 400, 160, 0, 0], "cranberry": [330, 160, 170, 160, 0, 0], "evergreen": [170, 160, 360, 160, 0, 0], "festival-lights": [170, 150, 260, 150, 0, 0], "midnight-gold": [170, 150, 430, 150, 0, 0], "petal-toss": [240, 220, 240, 220, 0, 0], "something-blue": [170, 150, 420, 150, 0, 0], "winter-wonderland": [170, 150, 270, 150, 0, 0], "tablescape": [200, 250, 430, 230, 0, 0], "wine-night": [170, 150, 780, 150, 0, 0], "sage-linen": [430, 160, 170, 160, 0, 0], "supper-club": [400, 330, 470, 330, 0, 0], "spring-brunch": [170, 150, 400, 150, 0, 0], "summer-cookout": [170, 150, 450, 150, 0, 0], "harvest": [170, 150, 420, 150, 0, 0], "after-dark": [150, 150, 730, 150, 0, 0], "game-night": [170, 170, 380, 170, 0, 0], "pup-party": [170, 150, 470, 150, 0, 0], "big-kid": [470, 170, 170, 170, 0, 0], "backyard": [330, 150, 170, 150, 0, 0], "pool-day": [170, 150, 450, 150, 0, 0], "book-club": [170, 150, 530, 150, 0, 0], "front-row": [150, 150, 620, 150, 0, 0], "masquerade": [170, 150, 620, 150, 0, 0], "spotlight": [330, 270, 330, 270, 0, 0], "starry-formal": [170, 150, 680, 150, 0, 0], "night-out": [170, 150, 700, 150, 0, 0], "mic-drop": [150, 150, 830, 150, 0, 0], "chrome": [170, 150, 620, 150, 0, 0], "night-sky": [560, 150, 170, 150, 0, 0], "grand-ball": [260, 200, 260, 200, 0, 0], "sixteen": [170, 260, 620, 260, 0, 0], "lunar-gala": [590, 150, 260, 260, 0, 0], "lantern-glow": [170, 150, 620, 150, 0, 0], "seder-table": [170, 150, 620, 150, 0, 0], "blue-and-silver": [170, 150, 620, 150, 0, 0], "diya": [170, 150, 620, 150, 0, 0], "color-burst": [300, 270, 300, 270, 0, 0], "harvest-red-green": [150, 150, 680, 150, 0, 0], "marigold": [500, 170, 400, 170, 0, 0], "mooncake": [620, 150, 170, 150, 0, 0], "white-lace": [170, 150, 560, 150, 0, 0], "olive-branch": [170, 150, 560, 150, 0, 0], "boardroom": [170, 150, 560, 150, 0, 0], "launch": [170, 150, 620, 150, 0, 0], "ribbon-cutting": [170, 150, 620, 150, 0, 0], "gallery-white": [260, 120, 260, 430, 0, 0], "open-door": [170, 150, 720, 150, 0, 0], "gold-trophy": [170, 150, 700, 150, 0, 0], "black-tie": [170, 150, 700, 150, 0, 0], "good-work": [170, 150, 560, 150, 0, 0], "lifeline": [170, 150, 560, 150, 0, 0], "giving-box": [150, 150, 730, 150, 0, 0], "open-mic": [140, 150, 790, 150, 0, 1], "checkmate": [170, 150, 640, 150, 0, 0], "starting-line": [170, 250, 580, 250, 0, 0], "campus": [140, 150, 800, 150, 0, 0], "helping-hands": [170, 150, 620, 150, 0, 0], "bake-sale": [170, 150, 640, 150, 0, 1], "market-day": [150, 150, 700, 150, 0, 1], "forever-home": [170, 150, 620, 150, 0, 0], "gift-tag": [170, 150, 620, 150, 0, 0], "welcome-home": [140, 150, 850, 150, 0, 0], "new-chapter": [170, 150, 640, 300, 0, 0], "sunshine": [170, 150, 680, 300, 0, 0], "polaroids": [330, 300, 330, 300, 0, 1], "treasure-map": [300, 230, 330, 230, 0, 0], "shared-table": [300, 280, 300, 280, 0, 0], "pillow-fort": [140, 150, 800, 150, 0, 0], "campfire": [170, 150, 720, 150, 0, 0], "picnic": [170, 170, 640, 170, 0, 1], "top-hat": [170, 150, 640, 150, 0, 0], "amp-stage": [130, 150, 890, 150, 0, 1], "mystery": [150, 150, 760, 150, 0, 0], "late-night-code": [170, 150, 640, 150, 0, 0], "open-road": [170, 150, 640, 150, 0, 0], "pickleball-court": [170, 150, 640, 150, 0, 0], "bar-cart": [150, 150, 760, 150, 0, 0], "fair-lights": [170, 150, 640, 150, 0, 0], "city-lights": [170, 150, 640, 150, 0, 0], "teacup": [170, 150, 640, 150, 0, 0], "cutting-board": [170, 150, 640, 150, 0, 0], "paint-and-sip": [170, 150, 640, 150, 0, 0], "haft-sin": [170, 150, 640, 150, 0, 0], "spring-eggs": [170, 150, 640, 150, 0, 0], "civic-table": [170, 150, 640, 150, 0, 0], "first-edition": [170, 150, 640, 150, 0, 0], "lanyard": [170, 150, 640, 150, 0, 0], "boutique": [150, 150, 760, 150, 0, 0], "yoga-mat": [170, 150, 640, 150, 0, 0], "passport": [170, 150, 640, 150, 0, 0], "rope-bridge": [170, 150, 640, 150, 0, 0], "trailhead": [150, 150, 760, 150, 0, 0], "ski-lodge": [130, 150, 890, 150, 0, 1], "rose-garden": [140, 150, 820, 150, 0, 1], "lakeside": [140, 150, 820, 150, 0, 0], "seaside": [140, 150, 820, 150, 0, 0], "ribbon-rainbow": [170, 150, 560, 150, 0, 0]};
+  function applyArt(look, hero, title) {
+    var kind = ART[look.design || ""] || "", photo = PHOTO[look.design || ""];
+    hero.classList.toggle("has-art", !!kind || !!photo);
+    hero.style.backgroundImage = ""; hero.style.backgroundSize = ""; hero.style.padding = ""; hero.style.justifyContent = ""; hero.removeAttribute("data-num");
+    var w0 = hero.querySelector(".wrap"); if (w0) { w0.style.background = ""; w0.style.borderRadius = ""; w0.style.boxShadow = ""; }
+    hero.className = hero.className.replace(/\bart-\S+/g, "").trim();
+    if (photo) {
+      hero.classList.add("art-photo");
+      hero.style.padding = photo.slice(0, 4).map(function (v) { return (v / 10.8).toFixed(2) + "%"; }).join(" ");
+      hero.style.backgroundImage = "url('/e/art/" + look.design + ".jpg')";
+      hero.style.backgroundSize = "cover";
+      if (photo[4]) hero.style.justifyContent = "flex-start";
+      var wrap = hero.querySelector(".wrap");
+      if (wrap) {
+        // Busy artwork: a soft veil behind the words.
+        var veil = photo[5] && look.bg ? "#" + String(look.bg).replace("#", "") + "DB" : "";
+        wrap.style.background = veil; wrap.style.borderRadius = veil ? "24px" : ""; wrap.style.boxShadow = veil ? "0 0 22px 22px " + veil : "";
+      }
+      fitArt(hero);
+      return;
+    }
+    if (!kind) return;
+    hero.classList.add("art-" + kind);
+    var p = ART_PAD[kind];
+    hero.style.padding = p.map(function (v) { return (v / 10.8).toFixed(2) + "%"; }).join(" ");
+    if (kind === "numeral" || kind === "neonNumeral") {
+      var m = (title || "").match(/\d{1,3}/);
+      hero.setAttribute("data-num", m ? m[0] : ((title || "").match(/[A-Za-z]/) || ["G"])[0].toUpperCase());
+    } else {
+      hero.style.backgroundImage = "url('/e/art/" + look.design + ".png'), " + getComputedStyle(hero).backgroundImage;
+    }
+    fitArt(hero);
+  }
+  function fitArt(hero) {
+    var k = 1;
+    hero.style.setProperty("--k", k);
+    var w = hero.querySelector(".wrap");
+    while (k > 0.5 && (hero.scrollHeight > hero.clientHeight + 1 || (w && w.scrollWidth > w.clientWidth + 1))) { k -= 0.05; hero.style.setProperty("--k", k.toFixed(2)); }
+  }
+  window.addEventListener("resize", function () { var h = document.querySelector(".hero.has-art"); if (h) fitArt(h); });
+  if (document.fonts) document.fonts.ready.then(function () { var h = document.querySelector(".hero.has-art"); if (h) fitArt(h); });
   function applyOrnaments(look) {
     var m = look.style === "garden" ? "flowers" : look.motif, svg = ORN[m] || "";
     $("ornA").innerHTML = svg; $("ornB").innerHTML = svg;
@@ -469,6 +543,7 @@
     applyEffect(look.effect);
     applyOrnaments(look);
     applyFoil(look, hero, d.title);
+    applyArt(look, hero, d.title);
     var head = (look.headline || "").trim() || "You're invited";
     var emo = typeof look.motif_emoji === "string" ? look.motif_emoji.slice(0, 4) : "";
     text("eyebrow", d.host_name ? d.host_name + " \u00b7 " + head : head);
