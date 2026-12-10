@@ -7,7 +7,7 @@
 <meta name="description" content="RSVP and pick what to bring.">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&family=Pinyon+Script&family=Playfair+Display:wght@600&family=Courier+Prime:wght@400;700&family=Jost:wght@400;500;700&family=Oswald:wght@600&family=Caveat:wght@600&family=Dancing+Script:wght@700&family=Libre+Baskerville:ital,wght@0,700;1,400&family=Cinzel:wght@700&family=Gochi+Hand&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&family=Pinyon+Script&family=Playfair+Display:wght@600&family=Courier+Prime:wght@400;700&family=Jost:wght@400;500;700&family=Oswald:wght@600&family=Caveat:wght@600&family=Dancing+Script:wght@700&family=Libre+Baskerville:ital,wght@0,700;1,400&family=Cinzel:wght@700&family=Gochi+Hand&family=Montserrat:wght@800&family=Bodoni+Moda:wght@500&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
   :root { --cover:#5A1A3C; --on:#FBF7EC; --page:#FBF7EC; --ink:#32142A; --muted:#75606B; --card:#FFFDF8; --line:#EBE0CF; --tint:#F7EEDB; --butter:#F5E3A1; --accent:#F5E3A1; }
   * { box-sizing:border-box; }
@@ -120,6 +120,8 @@
   .font-engraved h1, .font-engraved h2 { font-family:"Cinzel", Copperplate, serif; font-style:normal; font-weight:700; letter-spacing:.04em; }
   .font-chalk h1, .font-chalk h2, .font-chalk .lookNote { font-family:"Gochi Hand", "Chalkboard SE", cursive; font-style:normal; font-weight:400; }
   .font-heavy h1, .font-heavy h2 { font-family:"Montserrat", "Avenir Next", sans-serif; font-style:normal; font-weight:800; letter-spacing:-.01em; }
+  .font-gallery h1, .font-gallery h2 { font-family:"Bodoni Moda", "Bodoni 72", Didot, serif; font-style:normal; font-weight:500; }
+  .font-heirloom h1, .font-heirloom h2 { font-family:"Hoefler Text", "Cormorant Garamond", Georgia, serif; font-style:normal; font-weight:600; }
   .font-didone h1, .font-didone h2 { font-family:"Playfair Display", Didot, "Bodoni 72", serif; font-style:normal; font-weight:600; }
   .font-typewriter h1, .font-typewriter h2, .font-typewriter .lookNote { font-family:"Courier Prime", "American Typewriter", monospace; font-style:normal; font-weight:700; letter-spacing:-.01em; }
   .fx { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
@@ -231,6 +233,7 @@
   .hero.has-art .lookNote { font-size:calc(17px * var(--k)); }
   @media (min-width:540px) { .hero.has-art h1 { font-size:calc(42px * var(--k)); } }
   .hero[data-num]::before { content:attr(data-num); position:absolute; inset:0; display:grid; place-items:center; font:400 min(78vw,420px)/1 "Playfair Display", Didot, serif; color:color-mix(in srgb, var(--accent) 16%, transparent); pointer-events:none; }
+  .hero.mark-ornament[data-num]::before { font-size:min(40vw,210px); }
   .hero.art-neonNumeral[data-num]::before { font-family:"Futura Condensed ExtraBold", Oswald, sans-serif; font-weight:600; color:color-mix(in srgb, var(--accent) 24%, transparent); text-shadow:0 0 24px var(--accent), 0 0 70px color-mix(in srgb, var(--accent) 50%, transparent); }
   .hero.art-neonNumeral { box-shadow:inset 0 0 0 20px var(--cover), inset 0 0 0 22px var(--accent); }
   .hero.has-art .wrap { position:relative; }
@@ -445,22 +448,30 @@
   ORN.stars = ORN.sparkles;
   function lum(h) { h = (h || "").replace("#", ""); if (h.length !== 6) return 0.5; var c = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
   function sealRim() { var d = "", i, a, k; for (i = 0; i <= 180; i++) { a = i / 180 * Math.PI * 2; k = 46 * (0.93 + 0.05 * Math.cos(a * 22)); d += (i ? "L" : "M") + (50 + Math.cos(a) * k).toFixed(2) + " " + (50 + Math.sin(a) * k).toFixed(2); } return d + "Z"; }
+  // The first letter of the name, accents included, like the app's card. "G" when there is none.
+  function firstLetter(t) {
+    var m = null;
+    try { m = String(t || "").match(new RegExp("\\p{L}", "u")); } catch (e) { m = String(t || "").match(/[A-Za-z]/); }
+    return (m ? m[0] : "G").toUpperCase();
+  }
+  // Wording the host edited on the card (app 1.2.1). Missing or blank falls back to the gathering.
+  function own(look, key) { var v = look[key]; return typeof v === "string" && v.trim() ? v.trim().slice(0, 60) : ""; }
   function applyFoil(look, hero, title) {
     var bg = look.bg || "5A1A3C", acc = look.accent || "", dark = lum(bg) < 0.2, formal = ["elegant", "classic", "garden"].indexOf(look.style) >= 0;
     hero.classList.toggle("light", !dark);
     hero.classList.toggle("foiled", dark && formal && !!acc && lum(acc) > 0.2);
     hero.classList.toggle("sealed", formal && !!look.style);
     $("seal").innerHTML = '<svg viewBox="0 0 100 100"><defs><radialGradient id="sg" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="color-mix(in srgb, var(--accent) 60%, #fff)"/><stop offset=".5" stop-color="var(--accent)"/><stop offset="1" stop-color="color-mix(in srgb, var(--accent) 60%, #000)"/></radialGradient></defs><path d="' + sealRim() + '" fill="url(#sg)"/><circle cx="50" cy="50" r="33" fill="none" stroke="color-mix(in srgb, var(--accent) 55%, #000)" stroke-width="1.4" opacity=".7"/></svg><b></b>';
-    var m = ((title || "").match(/[A-Za-z]/) || ["G"])[0].toUpperCase();
-    $("seal").querySelector("b").textContent = m;
+    $("seal").querySelector("b").textContent = firstLetter(title);
   }
   // Signature artwork for curated looks, drawn by the app and saved as layers in /e/art/.
   var ART = {"pink-champagne": "tower", "gold-balloons": "balloonArch", "neon-night": "neonNumeral", "milestone": "numeral", "disco": "disco", "martini-hour": "glassware", "tablescape": "gingham", "wine-night": "colorBlock", "blush-florals": "florals", "sage-linen": "branch", "something-blue": "bow", "winter-wonderland": "snowGlobe", "evergreen": "wreath", "midnight-gold": "deco", "festival-lights": "celestial", "be-mine": "heartFrame", "spring-brunch": "stamp", "summer-cookout": "bunting", "after-dark": "ticket", "game-night": "checker", "pup-party": "dots", "backyard": "lights", "pool-day": "waves", "candlelit": "candles", "supper-club": "placeSetting", "book-club": "books", "baby-blue": "clouds", "butter": "scallop", "sprinkles": "sprinkles", "cranberry": "garland", "harvest": "wheat", "petal-toss": "petals", "big-kid": "rainbow"}, ART_PAD = {"deco": [360, 160, 190, 160], "wreath": [350, 280, 350, 280], "snowGlobe": [300, 290, 430, 290], "ticket": [170, 170, 440, 170], "stamp": [330, 170, 230, 170], "bunting": [570, 140, 40, 140], "lights": [430, 140, 170, 140], "checker": [250, 140, 270, 140], "gingham": [210, 200, 250, 200], "celestial": [360, 140, 170, 140], "numeral": [150, 120, 150, 120], "neonNumeral": [150, 120, 150, 120], "colorBlock": [640, 120, 120, 120], "disco": [590, 140, 170, 140], "balloonArch": [707, 160, 153, 160], "florals": [460, 170, 420, 170], "waves": [170, 130, 440, 130], "bow": [490, 140, 70, 140], "heartFrame": [500, 140, 170, 140], "glassware": [610, 130, 140, 130], "tower": [630, 130, 140, 130], "pawTrail": [170, 150, 330, 150], "candles": [160, 150, 620, 150], "placeSetting": [380, 300, 380, 300], "books": [150, 140, 470, 140], "clouds": [340, 150, 400, 150], "scallop": [445, 150, 135, 150], "sprinkles": [250, 230, 280, 230], "garland": [532, 150, 158, 150], "wheat": [673, 150, 167, 150], "petals": [490, 130, 300, 200], "rainbow": [190, 150, 520, 150], "branch": [220, 280, 220, 200], "dots": [300, 230, 300, 230]};
   var PHOTO = {"candlelit": [170, 150, 720, 150, 0, 0], "blush-florals": [420, 240, 420, 240, 0, 0], "disco": [620, 140, 170, 140, 0, 0], "gold-balloons": [470, 170, 170, 170, 0, 0], "martini-hour": [600, 140, 170, 140, 0, 0], "pink-champagne": [640, 150, 170, 150, 0, 0], "sprinkles": [230, 210, 230, 210, 0, 0], "baby-blue": [170, 150, 380, 150, 0, 0], "be-mine": [240, 230, 240, 230, 0, 0], "butter": [170, 160, 400, 160, 0, 0], "cranberry": [330, 160, 170, 160, 0, 0], "evergreen": [170, 160, 360, 160, 0, 0], "festival-lights": [170, 150, 260, 150, 0, 0], "midnight-gold": [170, 150, 430, 150, 0, 0], "petal-toss": [240, 220, 240, 220, 0, 0], "something-blue": [170, 150, 420, 150, 0, 0], "winter-wonderland": [170, 150, 270, 150, 0, 0], "tablescape": [200, 250, 430, 230, 0, 0], "wine-night": [170, 150, 780, 150, 0, 0], "sage-linen": [430, 160, 170, 160, 0, 0], "supper-club": [400, 330, 470, 330, 0, 0], "spring-brunch": [170, 150, 400, 150, 0, 0], "summer-cookout": [170, 150, 450, 150, 0, 0], "harvest": [170, 150, 420, 150, 0, 0], "after-dark": [150, 150, 730, 150, 0, 0], "game-night": [170, 170, 380, 170, 0, 0], "pup-party": [170, 150, 470, 150, 0, 0], "big-kid": [470, 170, 170, 170, 0, 0], "backyard": [330, 150, 170, 150, 0, 0], "pool-day": [170, 150, 450, 150, 0, 0], "book-club": [170, 150, 530, 150, 0, 0], "front-row": [150, 150, 620, 150, 0, 0], "masquerade": [170, 150, 620, 150, 0, 0], "spotlight": [330, 270, 330, 270, 0, 0], "starry-formal": [170, 150, 680, 150, 0, 0], "night-out": [170, 150, 700, 150, 0, 0], "mic-drop": [150, 150, 830, 150, 0, 0], "chrome": [170, 150, 620, 150, 0, 0], "night-sky": [560, 150, 170, 150, 0, 0], "grand-ball": [260, 200, 260, 200, 0, 0], "sixteen": [170, 260, 620, 260, 0, 0], "lunar-gala": [590, 150, 260, 260, 0, 0], "lantern-glow": [170, 150, 620, 150, 0, 0], "seder-table": [170, 150, 620, 150, 0, 0], "blue-and-silver": [170, 150, 620, 150, 0, 0], "diya": [170, 150, 620, 150, 0, 0], "color-burst": [300, 270, 300, 270, 0, 0], "harvest-red-green": [150, 150, 680, 150, 0, 0], "marigold": [500, 170, 400, 170, 0, 0], "mooncake": [620, 150, 170, 150, 0, 0], "white-lace": [170, 150, 560, 150, 0, 0], "olive-branch": [170, 150, 560, 150, 0, 0], "boardroom": [170, 150, 560, 150, 0, 0], "launch": [170, 150, 620, 150, 0, 0], "ribbon-cutting": [170, 150, 620, 150, 0, 0], "gallery-white": [260, 120, 260, 430, 0, 0], "open-door": [170, 150, 720, 150, 0, 0], "gold-trophy": [170, 150, 700, 150, 0, 0], "black-tie": [170, 150, 700, 150, 0, 0], "good-work": [170, 150, 560, 150, 0, 0], "lifeline": [170, 150, 560, 150, 0, 0], "giving-box": [150, 150, 730, 150, 0, 0], "open-mic": [140, 150, 790, 150, 0, 1], "checkmate": [170, 150, 640, 150, 0, 0], "starting-line": [170, 250, 580, 250, 0, 0], "campus": [140, 150, 800, 150, 0, 0], "helping-hands": [170, 150, 620, 150, 0, 0], "bake-sale": [170, 150, 640, 150, 0, 1], "market-day": [150, 150, 700, 150, 0, 1], "forever-home": [170, 150, 620, 150, 0, 0], "gift-tag": [170, 150, 620, 150, 0, 0], "welcome-home": [140, 150, 850, 150, 0, 0], "new-chapter": [170, 150, 640, 300, 0, 0], "sunshine": [170, 150, 680, 300, 0, 0], "polaroids": [330, 300, 330, 300, 0, 1], "treasure-map": [300, 230, 330, 230, 0, 0], "shared-table": [300, 280, 300, 280, 0, 0], "pillow-fort": [140, 150, 800, 150, 0, 0], "campfire": [170, 150, 720, 150, 0, 0], "picnic": [170, 170, 640, 170, 0, 1], "peony-garland": [470, 150, 150, 150, 0, 0], "lemon-grove": [500, 150, 150, 150, 0, 0], "eucalyptus-sprig": [500, 150, 150, 150, 0, 0], "butterfly-garden": [610, 150, 150, 150, 0, 0], "seashell-shore": [430, 150, 150, 150, 0, 0], "painted-cake": [610, 150, 150, 150, 0, 0], "champagne-toast": [580, 150, 150, 150, 0, 0], "up-and-away": [630, 150, 150, 150, 0, 0], "leaf-fall": [500, 150, 150, 150, 0, 0], "candlelight": [530, 150, 150, 150, 0, 0], "strawberry-patch": [500, 150, 150, 150, 0, 0], "kite-day": [660, 150, 150, 150, 0, 0], "big-bow": [520, 150, 150, 150, 0, 0], "snow-day": [440, 150, 150, 150, 0, 0], "starry-night-light": [580, 150, 150, 150, 0, 0], "balloon-bunch": [490, 150, 150, 150, 0, 0], "polka-pop": [440, 150, 150, 150, 0, 0], "petal-doodle": [470, 150, 150, 150, 0, 0], "puppy-steps": [440, 150, 150, 150, 0, 0], "wildflower-doodle": [530, 150, 150, 150, 0, 0], "pastel-rainbow": [580, 150, 150, 150, 0, 0], "top-hat": [170, 150, 640, 150, 0, 0], "amp-stage": [130, 150, 890, 150, 0, 1], "mystery": [150, 150, 760, 150, 0, 0], "late-night-code": [170, 150, 640, 150, 0, 0], "open-road": [170, 150, 640, 150, 0, 0], "pickleball-court": [170, 150, 640, 150, 0, 0], "bar-cart": [150, 150, 760, 150, 0, 0], "fair-lights": [170, 150, 640, 150, 0, 0], "city-lights": [170, 150, 640, 150, 0, 0], "teacup": [170, 150, 640, 150, 0, 0], "cutting-board": [170, 150, 640, 150, 0, 0], "paint-and-sip": [170, 150, 640, 150, 0, 0], "haft-sin": [170, 150, 640, 150, 0, 0], "spring-eggs": [170, 150, 640, 150, 0, 0], "civic-table": [170, 150, 640, 150, 0, 0], "first-edition": [170, 150, 640, 150, 0, 0], "lanyard": [170, 150, 640, 150, 0, 0], "boutique": [150, 150, 760, 150, 0, 0], "yoga-mat": [170, 150, 640, 150, 0, 0], "passport": [170, 150, 640, 150, 0, 0], "rope-bridge": [170, 150, 640, 150, 0, 0], "trailhead": [150, 150, 760, 150, 0, 0], "ski-lodge": [130, 150, 890, 150, 0, 1], "rose-garden": [140, 150, 820, 150, 0, 1], "lakeside": [140, 150, 820, 150, 0, 0], "seaside": [140, 150, 820, 150, 0, 0], "ribbon-rainbow": [170, 150, 560, 150, 0, 0]};
   function applyArt(look, hero, title) {
-    var kind = ART[look.design || ""] || "", photo = PHOTO[look.design || ""];
+    // The host can take a design's artwork off (look.art "none"): its colors and type stay.
+    var off = look.art === "none", kind = off ? "" : (ART[look.design || ""] || ""), photo = off ? null : PHOTO[look.design || ""];
     hero.classList.toggle("has-art", !!kind || !!photo);
-    hero.style.backgroundImage = ""; hero.style.backgroundSize = ""; hero.style.padding = ""; hero.style.justifyContent = ""; hero.removeAttribute("data-num");
+    hero.style.backgroundImage = ""; hero.style.backgroundSize = ""; hero.style.padding = ""; hero.style.justifyContent = ""; hero.removeAttribute("data-num"); hero.classList.remove("mark-ornament");
     var w0 = hero.querySelector(".wrap"); if (w0) { w0.style.background = ""; w0.style.borderRadius = ""; w0.style.boxShadow = ""; }
     hero.className = hero.className.replace(/\bart-\S+/g, "").trim();
     if (photo) {
@@ -474,6 +485,14 @@
         // Busy artwork: a soft veil behind the words.
         var veil = photo[5] && look.bg ? "#" + String(look.bg).replace("#", "") + "DB" : "";
         wrap.style.background = veil; wrap.style.borderRadius = veil ? "24px" : ""; wrap.style.boxShadow = veil ? "0 0 22px 22px " + veil : "";
+        // The host's palette over photo art: a panel in its color behind the words, with a fine rule.
+        var pbg = hex(look.bg);
+        if (look.panel === true && pbg) {
+          wrap.style.borderRadius = "14px";
+          // The rule sits in the margin around the words, so it never crosses them.
+          wrap.style.boxShadow = "0 0 0 8px " + pbg + ", 0 0 0 9px " + (hex(look.accent) || "currentColor") + ", 0 0 0 16px " + pbg + ", 0 14px 30px 10px rgba(0,0,0,.16)";
+          wrap.style.background = pbg;
+        }
       }
       fitArt(hero);
       return;
@@ -484,7 +503,13 @@
     hero.style.padding = p.map(function (v) { return (v / 10.8).toFixed(2) + "%"; }).join(" ");
     if (kind === "numeral" || kind === "neonNumeral") {
       var m = (title || "").match(/\d{1,3}/);
-      hero.setAttribute("data-num", m ? m[0] : ((title || "").match(/[A-Za-z]/) || ["G"])[0].toUpperCase());
+      // The host can type the big character ("mark"). Newer looks use a small ornament, not the
+      // first letter, when the name has no number ("mark_fallback").
+      // Letters and digits only, three at most; anything else falls back.
+      var mk = Array.from(own(look, "mark")).filter(function (ch) { return /[\p{L}\p{N}]/u.test(ch); }).slice(0, 3).join("").toUpperCase();
+      var orn = !mk && !m && look.mark_fallback === "ornament";
+      hero.setAttribute("data-num", mk || (m ? m[0] : (orn ? "\u2726" : firstLetter(title))));
+      hero.classList.toggle("mark-ornament", orn);
     } else {
       hero.style.backgroundImage = "url('/e/art/" + look.design + ".png'), " + getComputedStyle(hero).backgroundImage;
     }
@@ -544,28 +569,31 @@
     if (styles.indexOf(look.style) > 0) hero.classList.add("look-" + look.style);
     document.body.classList.toggle("font-rounded", look.font === "rounded");
     document.body.classList.toggle("font-modern", look.font === "modern");
-    ["script", "didone", "typewriter", "handwritten", "brush", "storybook", "engraved", "chalk", "heavy"].forEach(function (f) { document.body.classList.toggle("font-" + f, look.font === f); });
+    ["script", "didone", "typewriter", "handwritten", "brush", "storybook", "engraved", "chalk", "heavy", "gallery", "heirloom"].forEach(function (f) { document.body.classList.toggle("font-" + f, look.font === f); });
     applyPalette(look, hero);
     applyEffect(look.effect);
     applyOrnaments(look);
-    applyFoil(look, hero, d.title);
-    applyArt(look, hero, d.title);
+    var shown = own(look, "title") || d.title || "A gathering";
+    applyFoil(look, hero, shown);
+    applyArt(look, hero, shown);
     var head = (look.headline || "").trim() || "You're invited";
     var emo = typeof look.motif_emoji === "string" ? look.motif_emoji.slice(0, 4) : "";
     text("eyebrow", d.host_name ? d.host_name + " \u00b7 " + head : head);
     $("lookNote").hidden = !look.note; text("lookNote", look.note ? String(look.note).slice(0, 140) : "");
     $("stickers").textContent = emo ? (emo + " ").repeat(3).trim() : "";
-    text("title", d.title || "A gathering");
+    text("title", shown);
     var tf = { hour: "numeric", minute: "2-digit" };
     if (d.starts_at) {
       var t = new Date(d.starts_at);
-      text("when", t.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }) + " at " +
-        t.toLocaleTimeString(undefined, tf) + (d.ends_at ? "\u2013" + new Date(d.ends_at).toLocaleTimeString(undefined, tf) : ""));
+      var day = t.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      var time = t.toLocaleTimeString(undefined, tf) + (d.ends_at ? "\u2013" + new Date(d.ends_at).toLocaleTimeString(undefined, tf) : "");
+      var ownDay = own(look, "date_line"), ownTime = own(look, "time_line");
+      text("when", ownDay || ownTime ? (ownDay || day) + ", " + (ownTime || time) : day + " at " + time);
     }
     var hiddenLine = !d.address_hidden ? "" :
       d.me_approval === "pending" ? "Address shared once the host confirms your spot" :
       d.me_approval === "declined" ? "" : "Address shared once you reply";
-    text("where", [d.location, d.address, hiddenLine].filter(Boolean).join(" · "));
+    text("where", [own(look, "place_line") || d.location, d.address, hiddenLine].filter(Boolean).join(" · "));
     $("pups").hidden = !d.pups_welcome;
     $("kids").hidden = !d.kids_welcome;
     $("kidsField").hidden = !d.kids_welcome;
