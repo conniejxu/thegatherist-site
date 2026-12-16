@@ -273,18 +273,6 @@
   </div>
 
   <div id="content" hidden>
-    <div class="card" id="notesCard" hidden><p id="notes" style="white-space:pre-line;margin:0"></p></div>
-    <div class="card" id="extrasCard" hidden>
-      <p id="themeNote" hidden style="margin:0 0 8px"></p>
-      <p id="plusLine" class="muted" hidden style="margin:0 0 8px"></p>
-      <div id="daysBox" hidden><h2>The <em>days</em></h2><ul class="daylist" id="days"></ul></div>
-    </div>
-    <div class="card" id="giftCard" hidden>
-      <h2 id="giftTitle">The <em>registry</em></h2>
-      <p class="muted" id="giftHint" hidden>Can't make it? You can still send something.</p>
-      <div class="reglinks" id="registries"></div>
-    </div>
-
     <div class="card">
       <h2>Can you <em>make it?</em></h2>
       <p class="muted" id="goingLine"></p>
@@ -323,6 +311,12 @@
       </form>
     </div>
 
+    <div class="card" id="notesCard" hidden><p id="notes" style="white-space:pre-line;margin:0"></p></div>
+    <div class="card" id="extrasCard" hidden>
+      <p id="themeNote" hidden style="margin:0 0 8px"></p>
+      <p id="plusLine" class="muted" hidden style="margin:0 0 8px"></p>
+      <div id="daysBox" hidden><h2>The <em>days</em></h2><ul class="daylist" id="days"></ul></div>
+    </div>
     <div class="card" id="slotsCard" hidden>
       <h2 id="slotsTitle">Who's bringing <em>what</em></h2>
       <p class="muted" id="slotsHint">Tap one to bring it. Add your name above first.</p>
@@ -357,6 +351,12 @@
         <div class="error" id="spendError" role="alert"></div>
         <div class="lines" id="mySpends"></div>
       </div>
+    </div>
+
+    <div class="card" id="giftCard" hidden>
+      <h2 id="giftTitle">The <em>registry</em></h2>
+      <p class="muted" id="giftHint" hidden>Can't make it? You can still send something.</p>
+      <div class="reglinks" id="registries"></div>
     </div>
 
     <div class="card" id="wallCard" hidden>
@@ -589,6 +589,14 @@
       var time = t.toLocaleTimeString(undefined, tf) + (d.ends_at ? "\u2013" + new Date(d.ends_at).toLocaleTimeString(undefined, tf) : "");
       var ownDay = own(look, "date_line"), ownTime = own(look, "time_line");
       text("when", ownDay || ownTime ? (ownDay || day) + ", " + (ownTime || time) : day + " at " + time);
+      // A multi-day gathering says so up top, so guests know before they answer.
+      var span = extras && Array.isArray(extras.days) ? extras.days.slice(0, 14).map(function (x) { return x && x.date; })
+        .filter(function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || ""); }).sort() : [];
+      if (span.length > 1 && !ownDay) {
+        var fmt = { weekday: "long", month: "long", day: "numeric" };
+        text("when", new Date(span[0] + "T12:00:00").toLocaleDateString(undefined, fmt) + " to " +
+          new Date(span[span.length - 1] + "T12:00:00").toLocaleDateString(undefined, fmt) + " \u00b7 " + span.length + " days");
+      }
     }
     var hiddenLine = !d.address_hidden ? "" :
       d.me_approval === "pending" ? "Address shared once the host confirms your spot" :
