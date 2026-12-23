@@ -52,11 +52,13 @@
   .band .madefor strong { font-family:'DM Sans', sans-serif; font-size:15px; font-weight:500; margin-right:6px; }
   section.features { padding-top:88px; padding-bottom:40px; }
   section.features h2 { font-size:clamp(32px, 4vw, 46px); line-height:1.1; max-width:640px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:20px; margin-top:36px; }
-  .card { border-radius:24px; background:#fff; border:1px solid var(--line); padding:28px; }
-  .card .k { font-size:13px; font-weight:700; letter-spacing:.01em; color:var(--gold); margin:0 0 8px; }
-  .card h3 { font-size:23px; margin-bottom:8px; }
-  .card p { margin:0; font-size:16px; line-height:1.6; color:var(--body); }
+  .steps { list-style:none; margin:40px 0 0; padding:0; border-top:1px solid var(--line); }
+  .steps li { display:grid; grid-template-columns:minmax(120px, 200px) 1fr; gap:8px 40px; padding:32px 0; border-bottom:1px solid var(--line); }
+  .steps .k { margin:0; display:flex; align-items:baseline; gap:12px; font-size:15px; font-weight:700; color:var(--gold); }
+  .steps .n { font-family:Newsreader, Georgia, serif; font-size:30px; font-weight:400; color:var(--mulberry); line-height:1; }
+  .steps h3 { font-size:clamp(26px, 3vw, 34px); line-height:1.15; margin:0 0 10px; text-wrap:balance; }
+  .steps p.d { margin:0; max-width:560px; font-size:17px; line-height:1.6; color:var(--body); text-wrap:pretty; }
+  @media (max-width:640px) { .steps li { grid-template-columns:1fr; padding:26px 0; } }
   .cta { background:var(--mulberry); text-align:center; padding:80px 0; margin-top:64px; }
   .cta h2 { color:var(--cream); font-size:clamp(32px, 4.4vw, 48px); }
   .cta p { color:var(--tint); font-size:18px; line-height:1.6; max-width:520px; margin:16px auto 24px; }
@@ -122,12 +124,12 @@
   <section class="wrap features">
     <h2>Everything behind the party, <em>on one screen.</em></h2>
     <p class="lead" style="margin-top:12px">Invite apps answer "who's coming?" The Gatherist handles the rest of the hosting.</p>
-    <div class="grid">
-      <div class="card"><p class="k">Plan</p><h3>A countdown, <em>not a to-do pile</em></h3><p>Tasks counted back from the date, handed to whoever is helping, and reminders before anything slips.</p></div>
-      <div class="card"><p class="k">Guests</p><h3>One link, <em>no downloads</em></h3><p>Guests RSVP, add dietary notes, and claim what they're bringing, right from the link you share.</p></div>
-      <div class="card"><p class="k">Money</p><h3>No more <em>Venmo math</em></h3><p>Set a budget, track what's spent, and split it per person, with Venmo, Cash App, and PayPal links ready to send.</p></div>
-      <div class="card"><p class="k">Day-of</p><h3>The run of show, <em>in your pocket</em></h3><p>Timeline, directions, parking notes, and the playlist link, all where you'll look for them.</p></div>
-    </div>
+    <ol class="steps">
+      <li><p class="k"><span class="n">01</span>Plan</p><div><h3>A countdown, <em>not a to-do pile</em></h3><p class="d">Tasks counted back from the date, handed to whoever is helping, and reminders before anything slips.</p></div></li>
+      <li><p class="k"><span class="n">02</span>Guests</p><div><h3>One link, <em>no downloads</em></h3><p class="d">Guests RSVP, add dietary notes, and claim what they're bringing, right from the link you&nbsp;share.</p></div></li>
+      <li><p class="k"><span class="n">03</span>Money</p><div><h3>No more <em>Venmo math</em></h3><p class="d">Set a budget, track what's spent, and split it per person, with Venmo, Cash App, and PayPal links ready to&nbsp;send.</p></div></li>
+      <li><p class="k"><span class="n">04</span>Day-of</p><div><h3>The run of show, <em>in your pocket</em></h3><p class="d">Timeline, directions, parking notes, and the playlist link, all where you'll look for&nbsp;them.</p></div></li>
+    </ol>
   </section>
 
   <section class="wrap faq" id="help">
