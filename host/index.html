@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-itunes-app" content="app-id=6843156288">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://bkrhwgffmqufqlpgsssj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://bkrhwgffmqufqlpgsssj.supabase.co https://us.i.posthog.com; base-uri 'none'; form-action 'none'">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -71,7 +71,7 @@
 <div id="nope" class="center" hidden>
   <h1 style="color:var(--cover)">We couldn't open this gathering</h1>
   <p>This link may be old, or the guest page was turned off. In The Gatherist, open your gathering and tap Manage on the web to get a fresh link.</p>
-  <p><a class="btn" style="display:inline-block;line-height:40px;text-decoration:none" href="https://apps.apple.com/us/app/the-gatherist-party-planner/id6843156288">Open the App Store</a></p>
+  <p><a class="btn" style="display:inline-block;line-height:40px;text-decoration:none" href="https://apps.apple.com/us/app/the-gatherist-party-planner/id6843156288" data-track="get_app">Open the App Store</a></p>
 </div>
 
 <div id="page" hidden>
@@ -94,7 +94,7 @@
 
       <section class="card">
         <h2>Guest list</h2>
-        <div class="filter" id="filter" role="group" aria-label="Show guests">
+        <div class="filter" id="filter" role="group" aria-label="Show guests" data-track="guest_filter">
           <button type="button" data-f="all" aria-pressed="true">Everyone</button>
           <button type="button" data-f="going" aria-pressed="false">Going</button>
           <button type="button" data-f="maybe" aria-pressed="false">Maybe</button>
@@ -114,7 +114,7 @@
         <h2>The wall</h2>
         <label for="post" class="muted">Post a note to your guests</label>
         <textarea id="post" maxlength="500" placeholder="Parking is out front. Can't wait to see you!"></textarea>
-        <div class="btns" style="margin-top:8px"><button class="btn" id="postBtn" type="button">Post as host</button></div>
+        <div class="btns" style="margin-top:8px"><button class="btn" id="postBtn" type="button" data-track="post_wall_note">Post as host</button></div>
         <div class="error" id="postErr" role="alert"></div>
         <div id="wall" style="margin-top:10px"></div>
       </section>
@@ -136,17 +136,26 @@
               <li>Design the invite and send reminders</li>
               <li>Invite co-hosts and change who can see the address</li>
             </ul>
-            <a class="btn" style="display:inline-block;line-height:40px;text-decoration:none" href="https://apps.apple.com/us/app/the-gatherist-party-planner/id6843156288">Get The Gatherist</a>
+            <a class="btn" style="display:inline-block;line-height:40px;text-decoration:none" href="https://apps.apple.com/us/app/the-gatherist-party-planner/id6843156288" data-track="get_app">Get The Gatherist</a>
           </div>
         </div>
       </section>
 
-      <p class="muted">Anyone with this link can manage your guest page. Keep it private. <a href="#" id="guestLink" target="_blank" rel="noopener">See what guests see</a></p>
+      <p class="muted">Anyone with this link can manage your guest page. Keep it private. <a href="#" id="guestLink" target="_blank" rel="noopener" data-track="see_guest_page">See what guests see</a></p>
+
+      <section class="card">
+        <h2>Privacy</h2>
+        <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer">
+          <input type="checkbox" id="usageShare" style="margin-top:4px">
+          <span>Share anonymous usage<br><span class="muted" style="font-size:13px">Which screens and buttons get used, never what you type. Helps us make The Gatherist better.</span></span>
+        </label>
+      </section>
     </div>
   </main>
   <footer><a href="https://thegatherist.app/">The Gatherist</a> · <span id="updated" class="muted"></span></footer>
 </div>
 
+<script src="/usage.js" data-app="gatherist"></script>
 <script>
 (function () {
   var API = "https://bkrhwgffmqufqlpgsssj.supabase.co/rest/v1/rpc/";
@@ -168,7 +177,10 @@
   function rsvpWord(g) { return g.rsvp === "going" ? "Going" : g.rsvp === "maybe" ? "Maybe" : g.probably_not || g.rsvp === "probably_not" ? "Probably not" : g.rsvp === "cant" ? "Can't make it" : "No reply"; }
   function money(c) { return (c / 100).toLocaleString(undefined, { style: "currency", currency: "USD", minimumFractionDigits: c % 100 ? 2 : 0 }); }
   function short(iso) { return iso ? new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : ""; }
-  function fail() { $("page").hidden = true; $("bar").hidden = true; $("nope").hidden = false; }
+  function fail() { $("page").hidden = true; $("bar").hidden = true; $("nope").hidden = false; seen("Host link problem"); }
+  // Anonymous usage (usage.js): one screen per view, never names or notes.
+  var lastScreen = "";
+  function seen(name) { if (window.usage && lastScreen !== name) { lastScreen = name; window.usage.screen(name); } }
 
   function renderEvent(d) {
     if (!d) return;
@@ -232,6 +244,7 @@
       main.appendChild(el("div", "sub", short(m.created_at)));
       row.appendChild(main);
       var b = el("button", "btn line", m.hidden ? "Show" : "Hide"); b.type = "button";
+      b.setAttribute("data-track", m.hidden ? "show_note" : "hide_note");
       b.setAttribute("aria-label", (m.hidden ? "Show" : "Hide") + " note from " + (m.is_host ? "you" : (m.name || "guest")));
       if (m.hidden) row.insertBefore(el("span", "tag hidden", "Hidden"), null);
       b.addEventListener("click", function () {
@@ -255,6 +268,7 @@
       [["Approve", true, "btn"], ["Decline", false, "btn line"]].forEach(function (a) {
         if (g.approval === "declined" && !a[1]) return;
         var b = el("button", a[2], a[0]); b.type = "button";
+        b.setAttribute("data-track", a[1] ? "approve_guest" : "decline_guest");
         b.setAttribute("aria-label", a[0] + " " + (g.name || "guest"));
         b.addEventListener("click", function () {
           b.disabled = true;
@@ -286,7 +300,7 @@
     busy = true;
     return call("gather_host_pull", { p_host_key: hostKey }).then(function (p) {
       if (!p) { fail(); return; }
-      pull = p; $("page").hidden = false; render();
+      pull = p; $("page").hidden = false; render(); seen("Host page");
       $("updated").textContent = "Updated " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
       return Promise.all([
         call("gather_host_pending", { p_host_key: hostKey }).then(renderPending).catch(function () {}),
@@ -320,6 +334,11 @@
     var i = e.target.closest(".info"); if (!i) return;
     var t = $(i.getAttribute("data-tip")); t.hidden = !t.hidden; i.setAttribute("aria-expanded", String(!t.hidden));
   });
+  var share = $("usageShare");
+  if (window.usage) {
+    share.checked = window.usage.sharing;
+    share.addEventListener("change", function () { window.usage.setSharing(share.checked); });
+  } else { share.closest("section").hidden = true; }
   load();
   setInterval(function () { if (!document.hidden) load(); }, 60000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
