@@ -49,13 +49,18 @@
   .done { background:var(--butter); color:#5A1A3C; border-radius:16px; padding:14px 16px; font-weight:500; margin-top:14px; }
   .error { color:#9B2335; font-size:14px; margin-top:10px; }
   .links { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .links .btn { margin-top:8px; font-size:14px; }
+  .links .btn { margin-top:8px; font-size:14px; padding:0 12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .links #saveInvite { grid-column:1 / -1; }
   footer { text-align:center; padding:8px 20px 40px; }
   footer a { color:var(--muted); font-size:13px; }
   .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
   .chips .badge { margin-top:0; }
   .badge.soft { background:rgba(255,255,255,.18); color:var(--on); }
   .rsvpby { font-size:14px; margin-top:10px; opacity:.9; }
+  .heroMeta { max-width:480px; margin:0 auto; padding:18px 20px 0; text-align:center; }
+  .heroMeta .badge.soft { background:var(--tint); color:var(--ink); }
+  .heroMeta .rsvpby { color:var(--ink); margin-top:10px; }
+  .heroMeta .chips { justify-content:center; }
   .msg { padding:12px 0; border-top:1px solid var(--line); }
   .msg:first-of-type { border-top:0; }
   .msg .who { font-weight:700; font-size:13px; color:var(--ink); }
@@ -520,6 +525,16 @@
     hero.style.setProperty("--k", k);
     var w = hero.querySelector(".wrap");
     while (k > 0.5 && (hero.scrollHeight > hero.clientHeight + 1 || (w && w.scrollWidth > w.clientWidth + 1))) { k -= 0.05; hero.style.setProperty("--k", k.toFixed(2)); }
+    // Still too tall at the smallest size: the dress code, theme, and reply-by lines move just under the card, so nothing sits on the art.
+    if (hero.scrollHeight > hero.clientHeight + 1 && w && !document.getElementById("heroMeta")) {
+      var meta = document.createElement("div");
+      meta.id = "heroMeta"; meta.className = "heroMeta";
+      var chips = w.querySelector(".chips"), by = document.getElementById("rsvpBy");
+      if (chips) meta.appendChild(chips);
+      if (by) meta.appendChild(by);
+      hero.parentNode.insertBefore(meta, hero.nextSibling);
+      fitArt(hero);
+    }
   }
   window.addEventListener("resize", function () { var h = document.querySelector(".hero.has-art"); if (h) fitArt(h); });
   if (document.fonts) document.fonts.ready.then(function () { var h = document.querySelector(".hero.has-art"); if (h) fitArt(h); });
@@ -612,6 +627,8 @@
       $("rsvpBy").hidden = false;
       text("rsvpBy", "Please reply by " + by.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }));
     }
+    // Fit again now that the place, dress code, theme, and reply-by lines are in, so none of them run into the art.
+    var fitHero = document.querySelector(".hero.has-art"); if (fitHero) fitArt(fitHero);
     if (d.notes) { $("notesCard").hidden = false; text("notes", d.notes); }
     var names = d.going_names || [];
     text("goingLine", d.going > 0 ? d.going + " going" + (d.kids_welcome && d.kids_going ? " plus " + d.kids_going + (d.kids_going == 1 ? " kid" : " kids") : "") + (names.length ? ": " + names.slice(0, 8).join(", ") + (names.length > 8 ? " and more" : "") : "") : "Be the first to reply.");
